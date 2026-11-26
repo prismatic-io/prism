@@ -30,7 +30,7 @@ jobs:
       version: ${{ steps.bump.outputs.version }}
       tag: ${{ steps.bump.outputs.tag }}
     steps:
-      - uses: actions/create-github-app-token@v3.3.0
+      - uses: actions/create-github-app-token@v3.4.0
         id: app-token
         with:
           client-id: ${{ secrets.RELEASE_APP_ID }}
@@ -40,9 +40,10 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
 
-      - uses: jdx/mise-action@v5.2.7
+      - uses: jdx/mise-action@v5.5.0
 
       - run: bun install --frozen-lockfile
+      - run: bun run audit
 
       - name: Bump version
         id: bump
@@ -76,14 +77,15 @@ jobs:
         with:
           ref: v${{ needs.release.outputs.version }}
 
-      - uses: jdx/mise-action@v5.2.7
+      - uses: jdx/mise-action@v5.5.0
 
       - run: bun install --frozen-lockfile
+      - run: bun run audit
 
       - run: mise run validate
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: v${{ needs.release.outputs.version }}
           name: v${{ needs.release.outputs.version }}

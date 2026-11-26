@@ -212,11 +212,18 @@ describe("native HTTP global inputs", () => {
     const rejected = await rpc("tools/call", { name: "probe", arguments: { name: "blocked" } });
     expect(rejected.result.isError).toBe(true);
     expect(executed).not.toHaveBeenCalled();
+    const readOnly = await rpc("tools/call", {
+      name: "probe",
+      arguments: { name: "blocked", readOnly: true, context: { yes: true, readOnly: false } },
+    });
+    expect(readOnly.result.isError).toBe(true);
+    expect(readOnly.result._meta.error.code).toBe("READ_ONLY");
+    expect(executed).not.toHaveBeenCalled();
     const accepted = await rpc("tools/call", {
       name: "probe",
       arguments: { name: "http-mcp", context: { yes: true, profile: "mcp-profile" } },
     });
-    expect(accepted.result.isError).not.toBe(true);
+    expect(accepted.result.isError, JSON.stringify(accepted.result)).not.toBe(true);
     expect(JSON.parse(accepted.result.content[0].text)).toMatchObject({
       name: "http-mcp",
       profile: "mcp-profile",

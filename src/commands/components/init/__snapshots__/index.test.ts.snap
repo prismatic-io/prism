@@ -5084,7 +5084,7 @@ exports[`component generation tests > legacy - wsdl - countryinfoservice > shoul
   },
   "dependencies": {
     "@prismatic-io/spectral": "VERSION",
-    "soap": "1.1.10"
+    "soap": "1.14.1"
   },
   "devDependencies": {
     "@prismatic-io/eslint-config-spectral": "2.1.0",
@@ -6177,7 +6177,7 @@ exports[`component generation tests > legacy - wsdl - numberconversion > should 
   },
   "dependencies": {
     "@prismatic-io/spectral": "VERSION",
-    "soap": "1.1.10"
+    "soap": "1.14.1"
   },
   "devDependencies": {
     "@prismatic-io/eslint-config-spectral": "2.1.0",
@@ -12572,7 +12572,7 @@ exports[`component generation tests > modern - wsdl - countryinfoservice > shoul
     "@prismatic-io/spectral": "VERSION"
   },
   "dependencies": {
-    "soap": "1.1.10"
+    "soap": "1.14.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.1",
@@ -13906,7 +13906,7 @@ exports[`component generation tests > modern - wsdl - numberconversion > should 
     "@prismatic-io/spectral": "VERSION"
   },
   "dependencies": {
-    "soap": "1.1.10"
+    "soap": "1.14.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.1",

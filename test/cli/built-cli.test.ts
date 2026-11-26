@@ -1,13 +1,24 @@
 import { execFile, spawnSync } from "node:child_process";
-import { access, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const entrypoint = fileURLToPath(new URL("../../lib/run.js", import.meta.url));
+let packageDirectory: string;
+let entrypoint: string;
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [entrypoint, ...args], {
     encoding: "utf8",
@@ -17,15 +28,60 @@ const run = (...args: string[]) =>
   });
 
 beforeAll(async () => {
+  packageDirectory = await mkdtemp(join(tmpdir(), "prism-standalone-"));
+  await cp(fileURLToPath(new URL("../../lib", import.meta.url)), join(packageDirectory, "lib"), {
+    recursive: true,
+  });
+  await cp(
+    fileURLToPath(new URL("../../package.json", import.meta.url)),
+    join(packageDirectory, "package.json"),
+  );
+  entrypoint = join(packageDirectory, "lib", "run.js");
   await access(entrypoint);
 });
 
+afterAll(async () => {
+  if (packageDirectory) await rm(packageDirectory, { recursive: true, force: true });
+});
+
 describe("built CLI", () => {
+  it("does not install unbundled runtime dependencies", async () => {
+    const manifest = JSON.parse(await readFile(join(packageDirectory, "package.json"), "utf8"));
+    expect(manifest.dependencies ?? {}).toEqual({});
+    expect(manifest.optionalDependencies ?? {}).toEqual({});
+    expect(manifest.peerDependencies ?? {}).toEqual({});
+  });
+
   it("prints its version", () => {
     const result = run("--version");
     expect(result.error).toBeUndefined();
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(/\b\d+\.\d+\.\d+\b/);
+  });
+
+  it.each([
+    { fixture: "todo-api.json", option: "--open-api-path" },
+    { fixture: "NumberConversion.wsdl", option: "--wsdl-path" },
+  ])("generates a component from $fixture without installed dependencies", async ({
+    fixture,
+    option,
+  }) => {
+    const directory = await mkdtemp(join(tmpdir(), "prism-standalone-component-"));
+    try {
+      const spec = fileURLToPath(
+        new URL(`../../src/commands/components/init/fixtures/specs/${fixture}`, import.meta.url),
+      );
+      const result = spawnSync(
+        process.execPath,
+        [entrypoint, "components:init", "generated", option, spec, "--agent", "--yes", "--json"],
+        { cwd: directory, encoding: "utf8", timeout: 30_000 },
+      );
+      expect(result.error).toBeUndefined();
+      expect(result.status, result.stdout + result.stderr).toBe(0);
+      await access(join(directory, "generated", "src", "index.ts"));
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it("renders public help without internal compatibility names", () => {

@@ -33,7 +33,7 @@ describe("read-only project creation", () => {
     ["components:publish", []],
     ["integrations:import", []],
     ["integrations:convert", ["integration-id"]],
-    ["integrations:flows:test", ["integration-id", "flow-name"]],
+    ["integrations:flows:test", ["--integration-id", "integration-id", "--flow-name", "flow-name"]],
   ] as const)("still blocks %s before executing remote work", async (name, args) => {
     await expect(
       runCommand(Commands[name], [...args, "--agent", "--yes", "--read-only"]),
