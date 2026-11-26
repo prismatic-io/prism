@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["bun", "github-actions"],
+  "timezone": "America/Phoenix",
+  "automerge": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am"]
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["bun"],
+      "groupName": "all dependencies",
+      "schedule": ["before 6am"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "groupName": "all actions",
+      "schedule": ["before 6am on monday"],
+      "minimumReleaseAge": "14 days"
+    },
+    {
+      "description": "Biome updates require updating the schema URL manually.",
+      "matchPackageNames": ["@biomejs/biome"],
+      "enabled": false
+    },
+    {
+      "description": "tinyexec 1.4.0 double-escapes arguments to plain Windows batch files.",
+      "matchPackageNames": ["tinyexec"],
+      "allowedVersions": "!/^1\\.4\\.0$/"
+    },
+    {
+      "description": "Inquirer 14.2.5 pulls in prompts 8.8.0, which excludes Node 22.19.0.",
+      "matchPackageNames": ["inquirer"],
+      "allowedVersions": "!/^14\\.2\\.5$/"
+    }
+  ]
+}
