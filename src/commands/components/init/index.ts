@@ -212,7 +212,7 @@ export default Cli.command({
           ...toolchain.packageJson,
           dependencies: {
             "@prismatic-io/spectral": "*",
-            ...(wsdlPath ? { soap: "1.1.10" } : {}),
+            ...(wsdlPath ? { soap: "1.14.1" } : {}),
           },
           devDependencies: toolchain.devDependencies,
         });

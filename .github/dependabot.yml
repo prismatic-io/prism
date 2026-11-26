@@ -14,14 +14,16 @@ updates:
         patterns:
           - "*"
     ignore:
+      # 1.4.0 double-escapes arguments to plain Windows .cmd scripts.
+      - dependency-name: "tinyexec"
+        versions: ["1.4.0"]
       # This update pulls in @inquirer/prompts 8.8.0, which excludes Node 22.19.0.
       - dependency-name: "inquirer"
         versions: ["14.2.5"]
       # Biome bumps require updating the $schema URL in biome.json files,
       # which dependabot doesn't do. Bump manually.
       - dependency-name: "@biomejs/biome"
-      # graphql 17 breaks the graphql-codegen toolchain, which peer-depends
-      # on graphql ^16. Pinned to 16.x.
+      # Review GraphQL major upgrades alongside the codegen toolchain.
       - dependency-name: "graphql"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"

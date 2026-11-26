@@ -28,7 +28,6 @@ export const decodePassthroughArgument = (value: string) =>
     ? Buffer.from(value.slice(passthroughPrefix.length), "base64url").toString()
     : value;
 export type McpGlobals = Partial<z.output<typeof globalOptions>>;
-// incur does not forward globals to MCP calls yet (wevm/incur#229).
 // Keep launch defaults scoped to the transport while tools supply per-call context.
 const transport = new AsyncLocalStorage<Readonly<McpGlobals>>();
 export const runWithMcpTransport = <T>(callback: () => T, globals: McpGlobals = {}): T =>

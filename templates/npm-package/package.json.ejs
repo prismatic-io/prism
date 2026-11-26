@@ -35,6 +35,6 @@
   },
   "engines": <%- JSON.stringify(toolchain.packageJson.engines) %>,
   "peerDependencies": { "@prismatic-io/spectral": "^10.36.0" },
-  "dependencies": <%- JSON.stringify(wsdl ? { soap: "1.1.10" } : {}) %>,
+  "dependencies": <%- JSON.stringify(wsdl ? { soap: "1.14.1" } : {}) %>,
   "devDependencies": <%- JSON.stringify({ ...toolchain.devDependencies, "@prismatic-io/spectral": "^10.36.0" }) %>
 }

@@ -147,8 +147,7 @@ type Definition<
   middleware?: Cli.FileCommand["middleware"];
 };
 
-// Incur's MCP transport exposes command inputs but does not forward CLI globals.
-// Namespace tool controls to avoid native global/option collisions (upstream issue #229).
+// Namespace per-call controls to avoid global/option name collisions.
 const toolGlobals = z.object({
   yes: globalOptions.shape.yes.unwrap().optional(),
   readOnly: globalOptions.shape.readOnly.unwrap().optional(),
@@ -195,10 +194,9 @@ export function applyCommandPolicy<
   const run: NonNullable<NativeOptions<A, O, R>["run"]> = (context) => {
     const execution = context.var.execution;
     if (!execution) throw new Error("Command middleware is not installed");
-    // MCP passes globals as flat tool inputs. Resolve them before any handler work;
-    // a server launched read-only remains read-only even if a call supplies false.
-    if (Object.keys(context.globals).length === 0) {
-      execution.mcp = true;
+    // Resolve transport controls before handler work; read-only restrictions are cumulative.
+    if (isMcpTransport() || execution.request) {
+      execution.mcp = isMcpTransport();
       const inherited = getMcpGlobals();
       const provided = toolGlobals.parse(
         (context.options as Record<string, unknown>).context ?? {},
@@ -207,9 +205,13 @@ export function applyCommandPolicy<
         Object.entries(provided).filter(([, value]) => value !== undefined),
       );
       context.globals = globalOptions.parse({
+        ...context.globals,
         ...inherited,
         ...explicit,
-        readOnly: inherited.readOnly === true || provided.readOnly === true,
+        readOnly:
+          context.globals.readOnly === true ||
+          inherited.readOnly === true ||
+          provided.readOnly === true,
       });
       execution.globals = context.globals;
       execution.runtime.selectedProfile =
