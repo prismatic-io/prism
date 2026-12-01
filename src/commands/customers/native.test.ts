@@ -69,27 +69,25 @@ describe("native customer command results", () => {
       response: { updateUser: { user: null } },
       code: "CUSTOMER_USERS_UPDATE_FAILED",
     },
-  ])("returns native error guidance when $command has no resulting resource", async ({
-    command,
-    args,
-    response,
-    code,
-  }) => {
-    vi.mocked(gqlRequest).mockResolvedValue(response as never);
-    const { result, exitCode } = await invoke([
-      "customers",
-      ...command.split(" "),
-      ...args,
-      "--profile",
-      "staging",
-    ]);
-    expect(exitCode).toBe(1);
-    expect(result).toMatchObject({ ok: false, error: { code, retryable: false } });
-    expect(result.meta.cta.commands[0].command).toContain(
-      command === "users create" ? "customers users list customer-1" : "customers list",
-    );
-    expect(result.meta.cta.commands[0].command).toContain("--profile staging");
-  });
+  ])(
+    "returns native error guidance when $command has no resulting resource",
+    async ({ command, args, response, code }) => {
+      vi.mocked(gqlRequest).mockResolvedValue(response as never);
+      const { result, exitCode } = await invoke([
+        "customers",
+        ...command.split(" "),
+        ...args,
+        "--profile",
+        "staging",
+      ]);
+      expect(exitCode).toBe(1);
+      expect(result).toMatchObject({ ok: false, error: { code, retryable: false } });
+      expect(result.meta.cta.commands[0].command).toContain(
+        command === "users create" ? "customers users list customer-1" : "customers list",
+      );
+      expect(result.meta.cta.commands[0].command).toContain("--profile staging");
+    },
+  );
 
   it("offers a bounded next page and stops suggesting it after the last page", async () => {
     vi.mocked(gqlRequest).mockResolvedValueOnce({

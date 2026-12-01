@@ -6,17 +6,12 @@ describe("isIdentifier", () => {
     expect(isIdentifier(name)).toBe(true);
   });
 
-  it.each([
-    "3cx",
-    "google-drive",
-    "delete",
-    "class",
-    "new",
-    "",
-    "with space",
-  ])("rejects %s", (name) => {
-    expect(isIdentifier(name)).toBe(false);
-  });
+  it.each(["3cx", "google-drive", "delete", "class", "new", "", "with space"])(
+    "rejects %s",
+    (name) => {
+      expect(isIdentifier(name)).toBe(false);
+    },
+  );
 });
 
 describe("cleanIdentifier", () => {

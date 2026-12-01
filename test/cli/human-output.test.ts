@@ -197,19 +197,19 @@ it.for(["integrations:export", "workflows:export"])("%s retains pipeable YAML", 
   });
 });
 
-it.for([
-  [],
-  ["--agent", "--yes"],
-])("explicit human/agent JSON contains exactly one document: %j", async (mode) => {
-  const created = await run(["customers:create", "--name", "Fixture", ...mode, "--json"]);
-  expect(JSON.parse(created.stdout)).toMatchObject({ customerId: "resource-id" });
+it.for([[], ["--agent", "--yes"]])(
+  "explicit human/agent JSON contains exactly one document: %j",
+  async (mode) => {
+    const created = await run(["customers:create", "--name", "Fixture", ...mode, "--json"]);
+    expect(JSON.parse(created.stdout)).toMatchObject({ customerId: "resource-id" });
 
-  const token = await run(["me:token", ...mode, "--json"]);
-  expect(JSON.parse(token.stdout)).toEqual({ token: "synthetic-audit-token", type: "access" });
+    const token = await run(["me:token", ...mode, "--json"]);
+    expect(JSON.parse(token.stdout)).toEqual({ token: "synthetic-audit-token", type: "access" });
 
-  const list = await run(["customers:list", ...mode, "--json"]);
-  expect(JSON.parse(list.stdout).items).toHaveLength(1);
-});
+    const list = await run(["customers:list", ...mode, "--json"]);
+    expect(JSON.parse(list.stdout).items).toHaveLength(1);
+  },
+);
 
 it.for([
   {

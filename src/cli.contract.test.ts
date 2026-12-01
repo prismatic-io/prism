@@ -679,17 +679,17 @@ describe("opaque values at the compatibility boundary", () => {
     ).toBe(expected);
   });
 
-  it.each([
-    "__PRISM_PASSTHROUGH__ZmFsc2U",
-    "__PRISM_PASSTHROUGH__",
-    "--help",
-  ])("preserves literal prefix-like positional %s", (value) => {
-    const command = Commands["profiles:use"];
-    const normalized = normalizeCommandArguments(["profiles:use", "--", value]);
-    expect(
-      Parser.parse(normalized.slice(2), { args: command.args, options: command.options }).args.name,
-    ).toBe(value);
-  });
+  it.each(["__PRISM_PASSTHROUGH__ZmFsc2U", "__PRISM_PASSTHROUGH__", "--help"])(
+    "preserves literal prefix-like positional %s",
+    (value) => {
+      const command = Commands["profiles:use"];
+      const normalized = normalizeCommandArguments(["profiles:use", "--", value]);
+      expect(
+        Parser.parse(normalized.slice(2), { args: command.args, options: command.options }).args
+          .name,
+      ).toBe(value);
+    },
+  );
 
   it("does not interpret option values as agent mode switches", () => {
     expect(resolveAgentMode(["customers:create", "--name", "--agent"], {})).toBe(false);
@@ -702,21 +702,19 @@ describe("opaque values at the compatibility boundary", () => {
     expect(normalized.slice(2).map(decodePassthroughArgument)).toEqual(["--help"]);
   });
 
-  it.each([
-    "integrations:flows:listen",
-    "customers:create",
-    "--integrationId=x",
-    "-nVALUE",
-  ])("preserves the option value %s", (value) => {
-    const command = Commands["customers:create"];
-    const normalized = normalizeCommandArguments(["customers", "create", "--name", value]);
-    const parsed = Parser.parse(normalized.slice(2), {
-      alias: command.alias,
-      args: command.args,
-      options: command.options,
-    });
-    expect(parsed.options.name).toBe(value);
-  });
+  it.each(["integrations:flows:listen", "customers:create", "--integrationId=x", "-nVALUE"])(
+    "preserves the option value %s",
+    (value) => {
+      const command = Commands["customers:create"];
+      const normalized = normalizeCommandArguments(["customers", "create", "--name", value]);
+      const parsed = Parser.parse(normalized.slice(2), {
+        alias: command.alias,
+        args: command.args,
+        options: command.options,
+      });
+      expect(parsed.options.name).toBe(value);
+    },
+  );
 
   it("does not resolve a profile value or positional value as a command", () => {
     expect(

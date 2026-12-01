@@ -95,58 +95,53 @@ const mutations = [
   },
 ];
 
-describe.each(mutations)("customer mutation $field", ({
-  route,
-  args,
-  field,
-  response,
-  output,
-  variables,
-  code,
-}) => {
-  it("returns a confirmed result and sends the intended variables", async () => {
-    vi.mocked(gqlRequest).mockResolvedValue({ [field]: response });
-    const actual = await invoke([...route, ...args, "--profile", "QA Team"]);
-    expect(actual.exitCode).toBe(0);
-    expect(actual.result.data).toEqual(output);
-    expect(gqlRequest).toHaveBeenCalledOnce();
-    expect(gqlRequest).toHaveBeenCalledWith(
-      expect.objectContaining({ variables: expect.objectContaining(variables) }),
-    );
-    expect(actual.result.meta.cta.commands[0].command).toContain("--profile 'QA Team'");
-  });
-  it("requires approval before issuing the mutation", async () => {
-    const actual = await invoke([...route, ...args], false);
-    expect(actual.exitCode).toBe(2);
-    expect(actual.result.error.code).toBe("CONFIRMATION_REQUIRED");
-    expect(gqlRequest).not.toHaveBeenCalled();
-  });
-  it("honors read-only mode even with approval", async () => {
-    const actual = await invoke([...route, ...args, "--read-only"]);
-    expect(actual.exitCode).toBe(2);
-    expect(actual.result.error.code).toBe("READ_ONLY");
-    expect(gqlRequest).not.toHaveBeenCalled();
-  });
-  it("does not report success for an absent mutation payload", async () => {
-    vi.mocked(gqlRequest).mockResolvedValue({ [field]: null });
-    const actual = await invoke([...route, ...args]);
-    expect(actual.exitCode).toBe(1);
-    expect(actual.result).toMatchObject({ ok: false, error: { code, retryable: false } });
-    expect(actual.result.meta.cta.commands).not.toHaveLength(0);
-  });
-  it("does not encourage blindly retrying an ambiguous network failure", async () => {
-    vi.mocked(gqlRequest).mockRejectedValue(
-      new Error("Network request to API failed: connection reset"),
-    );
-    const actual = await invoke([...route, ...args]);
-    expect(actual.exitCode).toBe(1);
-    expect(actual.result.error).toMatchObject({
-      code,
-      retryable: false,
-      message: expect.stringContaining("connection reset"),
+describe.each(mutations)(
+  "customer mutation $field",
+  ({ route, args, field, response, output, variables, code }) => {
+    it("returns a confirmed result and sends the intended variables", async () => {
+      vi.mocked(gqlRequest).mockResolvedValue({ [field]: response });
+      const actual = await invoke([...route, ...args, "--profile", "QA Team"]);
+      expect(actual.exitCode).toBe(0);
+      expect(actual.result.data).toEqual(output);
+      expect(gqlRequest).toHaveBeenCalledOnce();
+      expect(gqlRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ variables: expect.objectContaining(variables) }),
+      );
+      expect(actual.result.meta.cta.commands[0].command).toContain("--profile 'QA Team'");
     });
-  });
-});
+    it("requires approval before issuing the mutation", async () => {
+      const actual = await invoke([...route, ...args], false);
+      expect(actual.exitCode).toBe(2);
+      expect(actual.result.error.code).toBe("CONFIRMATION_REQUIRED");
+      expect(gqlRequest).not.toHaveBeenCalled();
+    });
+    it("honors read-only mode even with approval", async () => {
+      const actual = await invoke([...route, ...args, "--read-only"]);
+      expect(actual.exitCode).toBe(2);
+      expect(actual.result.error.code).toBe("READ_ONLY");
+      expect(gqlRequest).not.toHaveBeenCalled();
+    });
+    it("does not report success for an absent mutation payload", async () => {
+      vi.mocked(gqlRequest).mockResolvedValue({ [field]: null });
+      const actual = await invoke([...route, ...args]);
+      expect(actual.exitCode).toBe(1);
+      expect(actual.result).toMatchObject({ ok: false, error: { code, retryable: false } });
+      expect(actual.result.meta.cta.commands).not.toHaveLength(0);
+    });
+    it("does not encourage blindly retrying an ambiguous network failure", async () => {
+      vi.mocked(gqlRequest).mockRejectedValue(
+        new Error("Network request to API failed: connection reset"),
+      );
+      const actual = await invoke([...route, ...args]);
+      expect(actual.exitCode).toBe(1);
+      expect(actual.result.error).toMatchObject({
+        code,
+        retryable: false,
+        message: expect.stringContaining("connection reset"),
+      });
+    });
+  },
+);
 
 it.for([
   ["customers", "create", "--name", " "],
@@ -372,49 +367,48 @@ it("allows an explicit empty labels array in MCP to clear labels", async () => {
 it.each([
   { route: "customers:update", input: { customer: "customer-1" } },
   { route: "customers:users:update", input: { user: "user-1" } },
-])("rejects an empty MCP update even when context controls are present: $route", async ({
-  route,
-  input,
-}) => {
-  const [tool] = Mcp.collectTools(new Map([[route, Commands[route]]]), []);
-  const result = await runWithMcpTransport(() =>
-    Mcp.callTool(
-      tool,
-      { ...input, context: { yes: true, profile: "staging" } },
-      {
-        middlewares: [commandMiddleware],
-        vars: commandVars,
-        env: environmentOptions,
-      },
-    ),
-  );
-  expect(result.isError).toBe(true);
-  expect(gqlRequest).not.toHaveBeenCalled();
-});
-
-it.each(lists)("preserves legacy human JSON table output for $route", async ({
-  route,
-  response,
-  output,
-}) => {
-  vi.mocked(gqlRequest).mockResolvedValue(response);
-  let printed = "";
-  const previousExit = process.exitCode;
-  const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
-    printed += String(chunk);
-    return true;
-  });
-  try {
-    process.exitCode = undefined;
-    await serve([...route, "--no-agent", "--extended", "--output", "json"]);
-    expect(process.exitCode ?? 0).toBe(0);
-    expect(JSON.parse(printed)).toEqual(
-      output.items.map((row) =>
-        Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value ?? ""])),
+])(
+  "rejects an empty MCP update even when context controls are present: $route",
+  async ({ route, input }) => {
+    const [tool] = Mcp.collectTools(new Map([[route, Commands[route]]]), []);
+    const result = await runWithMcpTransport(() =>
+      Mcp.callTool(
+        tool,
+        { ...input, context: { yes: true, profile: "staging" } },
+        {
+          middlewares: [commandMiddleware],
+          vars: commandVars,
+          env: environmentOptions,
+        },
       ),
     );
-  } finally {
-    stdout.mockRestore();
-    process.exitCode = previousExit;
-  }
-});
+    expect(result.isError).toBe(true);
+    expect(gqlRequest).not.toHaveBeenCalled();
+  },
+);
+
+it.each(lists)(
+  "preserves legacy human JSON table output for $route",
+  async ({ route, response, output }) => {
+    vi.mocked(gqlRequest).mockResolvedValue(response);
+    let printed = "";
+    const previousExit = process.exitCode;
+    const stdout = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      printed += String(chunk);
+      return true;
+    });
+    try {
+      process.exitCode = undefined;
+      await serve([...route, "--no-agent", "--extended", "--output", "json"]);
+      expect(process.exitCode ?? 0).toBe(0);
+      expect(JSON.parse(printed)).toEqual(
+        output.items.map((row) =>
+          Object.fromEntries(Object.entries(row).map(([key, value]) => [key, value ?? ""])),
+        ),
+      );
+    } finally {
+      stdout.mockRestore();
+      process.exitCode = previousExit;
+    }
+  },
+);

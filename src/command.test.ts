@@ -193,49 +193,53 @@ describe("native results and streaming", () => {
     ]);
   });
 
-  it.each([
-    false,
-    true,
-  ])("returns explicit warning data through native MCP with c.ok=%s", async (useOk) => {
-    const command = applyCommandPolicy({
-      run(context) {
-        writeCommandOutput("partial result", "stderr");
-        const data = { customerId: "customer-id", warnings: commandWarnings() };
-        return useOk ? context.ok(data) : data;
-      },
-    });
-    const result = await Mcp.callTool(
-      { name: "warn", inputSchema: { type: "object", properties: {} }, command },
-      {},
-      { middlewares: [commandMiddleware], vars: commandVars, env: environmentOptions },
-    );
-    expect(result.isError).not.toBe(true);
-    expect(JSON.parse(result.content[0].text)).toEqual({
-      customerId: "customer-id",
-      warnings: ["partial result"],
-    });
-  });
+  it.each([false, true])(
+    "returns explicit warning data through native MCP with c.ok=%s",
+    async (useOk) => {
+      const command = applyCommandPolicy({
+        run(context) {
+          writeCommandOutput("partial result", "stderr");
+          const data = { customerId: "customer-id", warnings: commandWarnings() };
+          return useOk ? context.ok(data) : data;
+        },
+      });
+      const result = await Mcp.callTool(
+        { name: "warn", inputSchema: { type: "object", properties: {} }, command },
+        {},
+        { middlewares: [commandMiddleware], vars: commandVars, env: environmentOptions },
+      );
+      expect(result.isError).not.toBe(true);
+      expect(JSON.parse(result.content[0].text)).toEqual({
+        customerId: "customer-id",
+        warnings: ["partial result"],
+      });
+    },
+  );
 
-  it.each([
-    false,
-    true,
-  ])("propagates native MCP generator errors with c.error=%s", async (useError) => {
-    const command = applyCommandPolicy({
-      async *run(context) {
-        yield { type: "started" };
-        if (useError)
-          return context.error({ code: "NOT_FOUND", message: "Execution not found", exitCode: 2 });
-        throw Object.assign(new Error("Execution not found"), { code: "NOT_FOUND", exitCode: 2 });
-      },
-    });
-    const result = await Mcp.callTool(
-      { name: "fail", inputSchema: { type: "object", properties: {} }, command },
-      {},
-      { middlewares: [commandMiddleware], vars: commandVars, env: environmentOptions },
-    );
-    expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("Execution not found");
-  });
+  it.each([false, true])(
+    "propagates native MCP generator errors with c.error=%s",
+    async (useError) => {
+      const command = applyCommandPolicy({
+        async *run(context) {
+          yield { type: "started" };
+          if (useError)
+            return context.error({
+              code: "NOT_FOUND",
+              message: "Execution not found",
+              exitCode: 2,
+            });
+          throw Object.assign(new Error("Execution not found"), { code: "NOT_FOUND", exitCode: 2 });
+        },
+      });
+      const result = await Mcp.callTool(
+        { name: "fail", inputSchema: { type: "object", properties: {} }, command },
+        {},
+        { middlewares: [commandMiddleware], vars: commandVars, env: environmentOptions },
+      );
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain("Execution not found");
+    },
+  );
 
   it.each(["json", "jsonl"])("reports generator failure through native CLI %s", async (format) => {
     const command = applyCommandPolicy({

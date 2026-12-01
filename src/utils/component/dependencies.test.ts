@@ -357,66 +357,72 @@ describe("publishComponentDependencies", () => {
     });
   });
 
-  it.each([
-    false,
-    true,
-  ])("waits for a matching processing artifact (public=%s) without republishing", async (isPublic) => {
-    await temporaryDirectoryTask(async (root) => {
-      await integrationWith(root, { component: { definition: definition("component", isPublic) } });
-      mocks.findComponentBySignature.mockResolvedValue({
-        id: "processing-id",
-        signature: "package-hash",
-        versionIsAvailable: false,
+  it.each([false, true])(
+    "waits for a matching processing artifact (public=%s) without republishing",
+    async (isPublic) => {
+      await temporaryDirectoryTask(async (root) => {
+        await integrationWith(root, {
+          component: { definition: definition("component", isPublic) },
+        });
+        mocks.findComponentBySignature.mockResolvedValue({
+          id: "processing-id",
+          signature: "package-hash",
+          versionIsAvailable: false,
+        });
+        mocks.waitForComponentVersion.mockResolvedValue(false);
+        const [result] = await publishComponentDependencies(root, { timeoutSeconds: 3 });
+        expect(result).toMatchObject({ status: "timed-out", signature: "package-hash" });
+        expect(mocks.waitForComponentVersion).toHaveBeenCalledWith("processing-id", {
+          timeoutSeconds: 3,
+        });
+        expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
       });
-      mocks.waitForComponentVersion.mockResolvedValue(false);
-      const [result] = await publishComponentDependencies(root, { timeoutSeconds: 3 });
-      expect(result).toMatchObject({ status: "timed-out", signature: "package-hash" });
-      expect(mocks.waitForComponentVersion).toHaveBeenCalledWith("processing-id", {
-        timeoutSeconds: 3,
-      });
-      expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
-    });
-  });
+    },
+  );
 
-  it.each([
-    false,
-    true,
-  ])("holds an existing component until it becomes available (public=%s)", async (isPublic) => {
-    await temporaryDirectoryTask(async (root) => {
-      await integrationWith(root, { component: { definition: definition("component", isPublic) } });
-      mocks.findComponentBySignature.mockResolvedValue({
-        id: "processing-id",
-        signature: "package-hash",
-        versionIsAvailable: false,
-      });
-      const started = Promise.withResolvers<void>();
-      const availability = Promise.withResolvers<boolean>();
-      mocks.waitForComponentVersion.mockImplementation(() => {
-        started.resolve();
-        return availability.promise;
-      });
-      let completed = false;
-      const pending = publishComponentDependencies(root, { timeoutSeconds: 3 }).then((results) => {
-        completed = true;
-        return results;
-      });
-      await started.promise;
-      await Promise.resolve();
-      expect(completed).toBe(false);
-      expect(mocks.waitForComponentVersion).toHaveBeenCalledWith("processing-id", {
-        timeoutSeconds: 3,
-      });
-      expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
+  it.each([false, true])(
+    "holds an existing component until it becomes available (public=%s)",
+    async (isPublic) => {
+      await temporaryDirectoryTask(async (root) => {
+        await integrationWith(root, {
+          component: { definition: definition("component", isPublic) },
+        });
+        mocks.findComponentBySignature.mockResolvedValue({
+          id: "processing-id",
+          signature: "package-hash",
+          versionIsAvailable: false,
+        });
+        const started = Promise.withResolvers<void>();
+        const availability = Promise.withResolvers<boolean>();
+        mocks.waitForComponentVersion.mockImplementation(() => {
+          started.resolve();
+          return availability.promise;
+        });
+        let completed = false;
+        const pending = publishComponentDependencies(root, { timeoutSeconds: 3 }).then(
+          (results) => {
+            completed = true;
+            return results;
+          },
+        );
+        await started.promise;
+        await Promise.resolve();
+        expect(completed).toBe(false);
+        expect(mocks.waitForComponentVersion).toHaveBeenCalledWith("processing-id", {
+          timeoutSeconds: 3,
+        });
+        expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
 
-      availability.resolve(true);
-      const [result] = await pending;
-      expect(result).toMatchObject({
-        status: isPublic ? "public" : "unchanged",
-        signature: "package-hash",
+        availability.resolve(true);
+        const [result] = await pending;
+        expect(result).toMatchObject({
+          status: isPublic ? "public" : "unchanged",
+          signature: "package-hash",
+        });
+        expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
       });
-      expect(mocks.uploadComponentVersion).not.toHaveBeenCalled();
-    });
-  });
+    },
+  );
 
   it("reuses an available historical version and returns its signature for YAML selection", async () => {
     await temporaryDirectoryTask(async (root) => {

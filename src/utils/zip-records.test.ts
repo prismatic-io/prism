@@ -11,46 +11,47 @@ import {
 
 const open = promisify(yauzl.fromBuffer);
 
-it.each([
-  0xfffffffe, 0xffffffff, 0x100000000,
-])("encodes ZIP entry sizes and offsets at the 32-bit boundary (%i)", async (size) => {
-  const entry: ZipEntry = {
-    name: Buffer.from("large.bin"),
-    offset: size,
-    size,
-    compressedSize: size,
-    crc: 1234,
-  };
-  const central = centralHeader(entry);
-  const zip = await open(Buffer.concat([central, endOfDirectory(1, central.length, 0)]), {
-    lazyEntries: true,
-  });
-  const parsed = await new Promise<yauzl.Entry>((resolve, reject) => {
-    zip.on("entry", resolve);
-    zip.on("error", reject);
-    zip.readEntry();
-  });
-  zip.close();
-  expect(parsed).toMatchObject({
-    fileName: "large.bin",
-    uncompressedSize: size,
-    compressedSize: size,
-    relativeOffsetOfLocalHeader: size,
-    crc32: 1234,
-  });
-  const descriptor = dataDescriptor(entry);
-  expect(descriptor.readUInt32LE(0)).toBe(0x08074b50);
-  expect(descriptor.readUInt32LE(4)).toBe(1234);
-  if (size < 0xffffffff) {
-    expect(descriptor.length).toBe(16);
-    expect(descriptor.readUInt32LE(8)).toBe(size);
-    expect(descriptor.readUInt32LE(12)).toBe(size);
-  } else {
-    expect(descriptor.length).toBe(24);
-    expect(descriptor.readBigUInt64LE(8)).toBe(BigInt(size));
-    expect(descriptor.readBigUInt64LE(16)).toBe(BigInt(size));
-  }
-});
+it.each([0xfffffffe, 0xffffffff, 0x100000000])(
+  "encodes ZIP entry sizes and offsets at the 32-bit boundary (%i)",
+  async (size) => {
+    const entry: ZipEntry = {
+      name: Buffer.from("large.bin"),
+      offset: size,
+      size,
+      compressedSize: size,
+      crc: 1234,
+    };
+    const central = centralHeader(entry);
+    const zip = await open(Buffer.concat([central, endOfDirectory(1, central.length, 0)]), {
+      lazyEntries: true,
+    });
+    const parsed = await new Promise<yauzl.Entry>((resolve, reject) => {
+      zip.on("entry", resolve);
+      zip.on("error", reject);
+      zip.readEntry();
+    });
+    zip.close();
+    expect(parsed).toMatchObject({
+      fileName: "large.bin",
+      uncompressedSize: size,
+      compressedSize: size,
+      relativeOffsetOfLocalHeader: size,
+      crc32: 1234,
+    });
+    const descriptor = dataDescriptor(entry);
+    expect(descriptor.readUInt32LE(0)).toBe(0x08074b50);
+    expect(descriptor.readUInt32LE(4)).toBe(1234);
+    if (size < 0xffffffff) {
+      expect(descriptor.length).toBe(16);
+      expect(descriptor.readUInt32LE(8)).toBe(size);
+      expect(descriptor.readUInt32LE(12)).toBe(size);
+    } else {
+      expect(descriptor.length).toBe(24);
+      expect(descriptor.readBigUInt64LE(8)).toBe(BigInt(size));
+      expect(descriptor.readBigUInt64LE(16)).toBe(BigInt(size));
+    }
+  },
+);
 
 it("writes ZIP64 archives with 65535 entries readable by an independent ZIP reader", async () => {
   const count = 65535;

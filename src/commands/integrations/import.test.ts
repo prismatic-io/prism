@@ -134,22 +134,22 @@ configPages:
       );
     });
 
-    it.each([
-      { flags: [] },
-      { flags: ["--no-wait"] },
-    ])("passes the prerequisite timeout with flags %j", async ({ flags }) => {
-      const { importCodeNativeIntegration } = await import("../../utils/integration/import.js");
-      await runCommand(ImportCommand, [...flags, "--wait-timeout", "600"]);
-      expect(importCodeNativeIntegration).toHaveBeenCalledWith(
-        undefined,
-        false,
-        undefined,
-        {
-          timeoutSeconds: 600,
-        },
-        undefined,
-      );
-    });
+    it.each([{ flags: [] }, { flags: ["--no-wait"] }])(
+      "passes the prerequisite timeout with flags %j",
+      async ({ flags }) => {
+        const { importCodeNativeIntegration } = await import("../../utils/integration/import.js");
+        await runCommand(ImportCommand, [...flags, "--wait-timeout", "600"]);
+        expect(importCodeNativeIntegration).toHaveBeenCalledWith(
+          undefined,
+          false,
+          undefined,
+          {
+            timeoutSeconds: 600,
+          },
+          undefined,
+        );
+      },
+    );
 
     it("passes agent provenance through import metadata", async () => {
       const { importCodeNativeIntegration } = await import("../../utils/integration/import.js");

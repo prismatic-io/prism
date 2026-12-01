@@ -140,108 +140,108 @@ describe("component generation tests", () => {
       }
     });
 
-    it.each([
-      false,
-      true,
-    ])("applies internal publishing metadata (OpenAPI: %s)", async (openApi) => {
+    it.each([false, true])(
+      "applies internal publishing metadata (OpenAPI: %s)",
+      async (openApi) => {
+        process.chdir(tempPath);
+
+        try {
+          const name = openApi ? "my-internal-open-api" : "my-internal";
+
+          await runCommand(InitializeComponent, [
+            name,
+            "--prismatic-internal",
+            ...(openApi ? ["--open-api-path", "../fixtures/specs/todo-api.json"] : []),
+          ]);
+
+          const pkg = await readJson(path.join(tempPath, name, "package.json"));
+
+          expect(pkg).toMatchObject({
+            name: `@prismatic-io/components-${name.toLowerCase()}`,
+            version: "0.0.1",
+            license: "Apache-2.0",
+            repository: {
+              type: "git",
+              url: "git+https://github.com/prismatic-io/components.git",
+              directory: `components/${name}`,
+            },
+            exports: { ".": { types: "./npm-dist/index.d.cts", default: "./npm-dist/index.cjs" } },
+            files: ["npm-dist", "dist"],
+            publishConfig: { access: "public" },
+            prismatic: { component: "./dist/index.js" },
+            scripts: {
+              prepare: "npm run build",
+            },
+          });
+          expect(pkg.private).toBeUndefined();
+          expect(pkg.scripts.prepublishOnly).toBeUndefined();
+
+          const source = await readFile(path.join(tempPath, name, "src/index.ts"), "utf-8");
+          expect(source).toContain("public: true");
+          expect(source).toContain(`key: "${name}"`);
+
+          const readme = await readFile(path.join(tempPath, name, "README.md"), "utf-8");
+          const packageName = `@prismatic-io/components-${name}`;
+          expect(readme.startsWith('<div align="center">')).toBe(true);
+          expect(readme).toContain(`<h1>${packageName}</h1>`);
+          expect(readme).toContain(`npm install ${packageName}`);
+          expect(readme).toContain(
+            openApi
+              ? `import myInternalOpenApi from "${packageName}";`
+              : `import myInternal from "${packageName}";`,
+          );
+          expect(readme).toContain(`(https://prismatic.io/docs/components/${name}/)`);
+          for (const heading of [
+            "## What is Prismatic?",
+            "## Who uses Prismatic?",
+            "## What kind of integrations can you build using Prismatic?",
+            "## License",
+          ]) {
+            expect(readme).toContain(heading);
+          }
+          expect(readme).toContain("This package is Apache-2.0 licensed.");
+          expect(readme).not.toContain("scaffolded by `prism components:init`");
+        } finally {
+          process.chdir(basePath);
+        }
+      },
+    );
+  });
+
+  it.each(["@customer/acme", "customer-acme"])(
+    "enables registry publishing as %s without changing platform visibility",
+    async (packageName) => {
       process.chdir(tempPath);
+      const directory = packageName.startsWith("@") ? "ScopedCustomer" : "UnscopedCustomer";
 
       try {
-        const name = openApi ? "my-internal-open-api" : "my-internal";
+        await runCommand(InitializeComponent, [directory, "--npm-package", packageName]);
 
-        await runCommand(InitializeComponent, [
-          name,
-          "--prismatic-internal",
-          ...(openApi ? ["--open-api-path", "../fixtures/specs/todo-api.json"] : []),
-        ]);
-
-        const pkg = await readJson(path.join(tempPath, name, "package.json"));
-
-        expect(pkg).toMatchObject({
-          name: `@prismatic-io/components-${name.toLowerCase()}`,
-          version: "0.0.1",
-          license: "Apache-2.0",
-          repository: {
-            type: "git",
-            url: "git+https://github.com/prismatic-io/components.git",
-            directory: `components/${name}`,
-          },
-          exports: { ".": { types: "./npm-dist/index.d.cts", default: "./npm-dist/index.cjs" } },
-          files: ["npm-dist", "dist"],
-          publishConfig: { access: "public" },
-          prismatic: { component: "./dist/index.js" },
-          scripts: {
-            prepare: "npm run build",
-          },
-        });
-        expect(pkg.private).toBeUndefined();
-        expect(pkg.scripts.prepublishOnly).toBeUndefined();
-
-        const source = await readFile(path.join(tempPath, name, "src/index.ts"), "utf-8");
-        expect(source).toContain("public: true");
-        expect(source).toContain(`key: "${name}"`);
-
-        const readme = await readFile(path.join(tempPath, name, "README.md"), "utf-8");
-        const packageName = `@prismatic-io/components-${name}`;
-        expect(readme.startsWith('<div align="center">')).toBe(true);
-        expect(readme).toContain(`<h1>${packageName}</h1>`);
-        expect(readme).toContain(`npm install ${packageName}`);
-        expect(readme).toContain(
-          openApi
-            ? `import myInternalOpenApi from "${packageName}";`
-            : `import myInternal from "${packageName}";`,
+        const pkg = JSON.parse(
+          await readFile(path.join(tempPath, directory, "package.json"), "utf-8"),
         );
-        expect(readme).toContain(`(https://prismatic.io/docs/components/${name}/)`);
-        for (const heading of [
-          "## What is Prismatic?",
-          "## Who uses Prismatic?",
-          "## What kind of integrations can you build using Prismatic?",
-          "## License",
-        ]) {
-          expect(readme).toContain(heading);
-        }
-        expect(readme).toContain("This package is Apache-2.0 licensed.");
-        expect(readme).not.toContain("scaffolded by `prism components:init`");
+
+        expect(pkg.name).toBe(packageName);
+        expect(pkg.private).toBeUndefined();
+        expect(pkg.publishConfig).toBeUndefined();
+        expect(pkg.exports).toEqual({
+          ".": { types: "./npm-dist/index.d.cts", default: "./npm-dist/index.cjs" },
+        });
+
+        expect(await readFile(path.join(tempPath, directory, "src/index.ts"), "utf-8")).toContain(
+          "public: false",
+        );
+
+        const readme = await readFile(path.join(tempPath, directory, "README.md"), "utf-8");
+
+        expect(readme).toContain("This package is enabled for registry publishing");
+        expect(readme).toContain("writes customer-acme-0.0.1.tgz");
+        expect(readme).toContain(`"${packageName}": "file:./vendor/customer-acme-0.0.1.tgz"`);
       } finally {
         process.chdir(basePath);
       }
-    });
-  });
-
-  it.each([
-    "@customer/acme",
-    "customer-acme",
-  ])("enables registry publishing as %s without changing platform visibility", async (packageName) => {
-    process.chdir(tempPath);
-    const directory = packageName.startsWith("@") ? "ScopedCustomer" : "UnscopedCustomer";
-
-    try {
-      await runCommand(InitializeComponent, [directory, "--npm-package", packageName]);
-
-      const pkg = JSON.parse(
-        await readFile(path.join(tempPath, directory, "package.json"), "utf-8"),
-      );
-
-      expect(pkg.name).toBe(packageName);
-      expect(pkg.private).toBeUndefined();
-      expect(pkg.publishConfig).toBeUndefined();
-      expect(pkg.exports).toEqual({
-        ".": { types: "./npm-dist/index.d.cts", default: "./npm-dist/index.cjs" },
-      });
-
-      expect(await readFile(path.join(tempPath, directory, "src/index.ts"), "utf-8")).toContain(
-        "public: false",
-      );
-
-      const readme = await readFile(path.join(tempPath, directory, "README.md"), "utf-8");
-
-      expect(readme).toContain("This package is enabled for registry publishing");
-      expect(readme).toContain("writes customer-acme-0.0.1.tgz");
-      expect(readme).toContain(`"${packageName}": "file:./vendor/customer-acme-0.0.1.tgz"`);
-    } finally {
-      process.chdir(basePath);
-    }
-  });
+    },
+  );
 
   it("keys an internal component by its name as given and names the package after it", async () => {
     process.chdir(tempPath);

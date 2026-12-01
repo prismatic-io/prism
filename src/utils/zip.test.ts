@@ -146,21 +146,20 @@ describe("createZip", () => {
     expect(entries[0].method).toBe(8); // 8 = deflate, 0 = stored
   });
 
-  it.for([
-    "UTC",
-    "America/Phoenix",
-    "Asia/Tokyo",
-  ])("produces the known bundle hash in %s", async (timezone, { bundle, createZip }) => {
-    vi.stubEnv("TZ", timezone);
-    const path = await createZip((zip) => zip.addDirectory(bundle.directory));
-    // Captured with yazl 3.3.1, Node 24.22.1, level 9, epoch mtime and mode 0100644.
-    expect(await sha1(path)).toBe("dcc67f4de78568b3d23993827c5d90d0ccb1e43c");
-    const entries = await readZip(path);
-    expect(entries.map(({ name, bytes }) => [name, bytes])).toEqual(bundle.files);
-    expect(entries.every(({ mode, mtime }) => mode === 0o100644 && mtime.getTime() === 0)).toBe(
-      true,
-    );
-  });
+  it.for(["UTC", "America/Phoenix", "Asia/Tokyo"])(
+    "produces the known bundle hash in %s",
+    async (timezone, { bundle, createZip }) => {
+      vi.stubEnv("TZ", timezone);
+      const path = await createZip((zip) => zip.addDirectory(bundle.directory));
+      // Captured with yazl 3.3.1, Node 24.22.1, level 9, epoch mtime and mode 0100644.
+      expect(await sha1(path)).toBe("dcc67f4de78568b3d23993827c5d90d0ccb1e43c");
+      const entries = await readZip(path);
+      expect(entries.map(({ name, bytes }) => [name, bytes])).toEqual(bundle.files);
+      expect(entries.every(({ mode, mtime }) => mode === 0o100644 && mtime.getTime() === 0)).toBe(
+        true,
+      );
+    },
+  );
 
   it("ignores source-file modes (a chmod does not change zip bytes)", async ({
     directory: dir,

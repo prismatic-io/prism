@@ -52,16 +52,16 @@ describe("update notifier", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it.each([
-    { NO_UPDATE_NOTIFIER: "1" },
-    { npm_config_update_notifier: "false" },
-  ])("respects opt-out %j", async (override) => {
-    await seed(0);
-    await notifyUpdate({ ...environment, ...override });
-    expect(getStdout()).toBe("");
-    expect(getStderr()).toBe("");
-    expect(fetch).not.toHaveBeenCalled();
-  });
+  it.each([{ NO_UPDATE_NOTIFIER: "1" }, { npm_config_update_notifier: "false" }])(
+    "respects opt-out %j",
+    async (override) => {
+      await seed(0);
+      await notifyUpdate({ ...environment, ...override });
+      expect(getStdout()).toBe("");
+      expect(getStderr()).toBe("");
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 
   it("silently tolerates an unwritable cache", async () => {
     await writeFile(join(directory, "prism"), "not a directory");

@@ -77,16 +77,16 @@ it.each([
   expect(mocks.selectTenant).not.toHaveBeenCalled();
 });
 
-it.each([
-  undefined,
-  "current",
-])("keeps the current sole tenant for selection %j", async (selection) => {
-  const { result, exitCode } = await invoke(selection);
-  expect(exitCode).toBe(0);
-  expect(result).toMatchObject({ ok: true, data: { tenantId: "current", switched: false } });
-  expect(mocks.refresh).not.toHaveBeenCalled();
-  expect(mocks.selectTenant).not.toHaveBeenCalled();
-});
+it.each([undefined, "current"])(
+  "keeps the current sole tenant for selection %j",
+  async (selection) => {
+    const { result, exitCode } = await invoke(selection);
+    expect(exitCode).toBe(0);
+    expect(result).toMatchObject({ ok: true, data: { tenantId: "current", switched: false } });
+    expect(mocks.refresh).not.toHaveBeenCalled();
+    expect(mocks.selectTenant).not.toHaveBeenCalled();
+  },
+);
 
 it("honors an explicit selection of the sole available tenant when the stored tenant differs", async () => {
   mocks.tenants.mockResolvedValue([tenant("available")]);

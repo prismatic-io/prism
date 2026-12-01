@@ -78,62 +78,61 @@ describe("resource results", () => {
     expect(result.meta.cta.commands).toHaveLength(1);
   });
 
-  it.each([
-    "QA Team",
-    "Ryan's Development",
-    "$(printf expanded)",
-  ])("keeps profile %s as one literal CTA argument", async (profile) => {
-    const command = applyCommandPolicy({
-      output: z.object({ integrationId: z.string() }).extend(warningsOutput),
-      run(c) {
-        const resourceId = "integration-1";
-        return c.ok(
-          { integrationId: resourceId },
-          {
-            cta: {
-              commands: [
-                {
-                  command: "integrations flows list",
-                  description: "Inspect this integration's flows",
-                  args: { integration: resourceId },
-                },
-              ],
+  it.each(["QA Team", "Ryan's Development", "$(printf expanded)"])(
+    "keeps profile %s as one literal CTA argument",
+    async (profile) => {
+      const command = applyCommandPolicy({
+        output: z.object({ integrationId: z.string() }).extend(warningsOutput),
+        run(c) {
+          const resourceId = "integration-1";
+          return c.ok(
+            { integrationId: resourceId },
+            {
+              cta: {
+                commands: [
+                  {
+                    command: "integrations flows list",
+                    description: "Inspect this integration's flows",
+                    args: { integration: resourceId },
+                  },
+                ],
+              },
             },
-          },
-        );
-      },
-    });
-    const writes: string[] = [];
-    await Cli.create("prism", {
-      globals: globalOptions,
-      env: environmentOptions,
-      vars: commandVars,
-    })
-      .use(commandMiddleware)
-      .command("test", command)
-      .serve(["test", "--json", "--full-output", "--profile", profile], {
-        stdout: (value) => writes.push(value),
-        exit: () => {},
+          );
+        },
       });
-    const commandText = JSON.parse(writes.join("")).meta.cta.commands[0].command;
-    // Parse the rendered suggestion with a shell without executing the suggested command.
-    // Git for Windows supplies sh.exe on Windows CI.
-    const shell = process.platform === "win32" ? "sh.exe" : "/bin/sh";
-    const parsed = execFileSync(shell, ["-c", `set -- ${commandText}; printf '%s\\n' "$@"`], {
-      encoding: "utf8",
-    })
-      .trimEnd()
-      .split("\n");
-    expect(parsed).toEqual([
-      "prism",
-      "integrations",
-      "flows",
-      "list",
-      "integration-1",
-      "--profile",
-      profile,
-    ]);
-  });
+      const writes: string[] = [];
+      await Cli.create("prism", {
+        globals: globalOptions,
+        env: environmentOptions,
+        vars: commandVars,
+      })
+        .use(commandMiddleware)
+        .command("test", command)
+        .serve(["test", "--json", "--full-output", "--profile", profile], {
+          stdout: (value) => writes.push(value),
+          exit: () => {},
+        });
+      const commandText = JSON.parse(writes.join("")).meta.cta.commands[0].command;
+      // Parse the rendered suggestion with a shell without executing the suggested command.
+      // Git for Windows supplies sh.exe on Windows CI.
+      const shell = process.platform === "win32" ? "sh.exe" : "/bin/sh";
+      const parsed = execFileSync(shell, ["-c", `set -- ${commandText}; printf '%s\\n' "$@"`], {
+        encoding: "utf8",
+      })
+        .trimEnd()
+        .split("\n");
+      expect(parsed).toEqual([
+        "prism",
+        "integrations",
+        "flows",
+        "list",
+        "integration-1",
+        "--profile",
+        profile,
+      ]);
+    },
+  );
   it.each([
     [
       CreateCustomer,
@@ -159,16 +158,19 @@ describe("resource results", () => {
         options: { name: "Fork", description: "Forked integration" },
       },
     ],
-  ] as const)("returns a named resource through native human and agent execution", async (command, response, field, id, input) => {
-    vi.mocked(gqlRequest).mockResolvedValue(response);
-    const human = await runCommandInput(command, { ...context(false), ...input });
-    expect(getStdout()).toContain(id);
-    expect(human).toEqual({ [field]: id });
-    expect(command.output.safeParse(human).success).toBe(true);
-    const agent = await runCommandInput(command, { ...context(true), ...input });
-    expect(agent).toEqual({ [field]: id });
-    expect(getStdout()).toContain(id);
-  });
+  ] as const)(
+    "returns a named resource through native human and agent execution",
+    async (command, response, field, id, input) => {
+      vi.mocked(gqlRequest).mockResolvedValue(response);
+      const human = await runCommandInput(command, { ...context(false), ...input });
+      expect(getStdout()).toContain(id);
+      expect(human).toEqual({ [field]: id });
+      expect(command.output.safeParse(human).success).toBe(true);
+      const agent = await runCommandInput(command, { ...context(true), ...input });
+      expect(agent).toEqual({ [field]: id });
+      expect(getStdout()).toContain(id);
+    },
+  );
 
   it("returns the access token directly with its type", async () => {
     const result = await runCommandInput(Token, { ...context(true), options: { type: "access" } });

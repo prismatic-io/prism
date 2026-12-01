@@ -30,12 +30,12 @@ it.each(["iconPath", "avatarIconPath"] as const)("rejects missing %s", async (fi
   await expect(validate({ [field]: "missing.png" })).rejects.toThrow(/connection icons/);
 });
 
-it.each([
-  "iconPath",
-  "avatarIconPath",
-] as const)("rejects an existing non-PNG %s", async (field) => {
-  await expect(validate({ [field]: "present.svg" })).rejects.toThrow(/connection icons/);
-});
+it.each(["iconPath", "avatarIconPath"] as const)(
+  "rejects an existing non-PNG %s",
+  async (field) => {
+    await expect(validate({ [field]: "present.svg" })).rejects.toThrow(/connection icons/);
+  },
+);
 
 it("accepts existing connection icons resolved against the package directory", async () => {
   await expect(

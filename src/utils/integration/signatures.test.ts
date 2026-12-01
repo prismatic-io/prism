@@ -85,17 +85,17 @@ describe("pinComponentSignatures", () => {
     ).toThrow(/conflicting package signatures/);
   });
 
-  it.each([
-    { available: [] },
-    { available: [{ ...pinned, isPublic: true }] },
-  ])("rejects unresolved self references", ({ available }) => {
-    expect(() =>
-      pinComponentSignatures(
-        dumpYaml({ requiredConfigVars: [{ connection: { component: selector } }] }),
-        available,
-      ),
-    ).toThrow(/no matching published package/);
-  });
+  it.each([{ available: [] }, { available: [{ ...pinned, isPublic: true }] }])(
+    "rejects unresolved self references",
+    ({ available }) => {
+      expect(() =>
+        pinComponentSignatures(
+          dumpYaml({ requiredConfigVars: [{ connection: { component: selector } }] }),
+          available,
+        ),
+      ).toThrow(/no matching published package/);
+    },
+  );
 
   it("pins the CNI wrapper independently of dependency self references", () => {
     const cni = { key: "cni", isPublic: false, signature: "cni-hash" };

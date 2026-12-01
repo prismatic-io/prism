@@ -162,102 +162,99 @@ describe("Code Native import waits for component publication", () => {
   it.each([
     { flags: [], timeout: 180, processingMs: 120_000 },
     { flags: ["--no-wait"], timeout: 600, processingMs: 360_000 },
-  ])("does not import during a $processingMs ms publish with $flags", async ({
-    flags,
-    timeout,
-    processingMs,
-  }) => {
-    const { events, started } = emulateProcessing(processingMs);
-    const pending = runCommand(ImportCommand, [...flags, "--wait-timeout", String(timeout)]);
-    const completed = pending.then(
-      (value) => ({ value }),
-      (error: unknown) => ({ error }),
-    );
-    await Promise.race([started, completed]);
-    await vi.advanceTimersByTimeAsync(processingMs - 2000);
+  ])(
+    "does not import during a $processingMs ms publish with $flags",
+    async ({ flags, timeout, processingMs }) => {
+      const { events, started } = emulateProcessing(processingMs);
+      const pending = runCommand(ImportCommand, [...flags, "--wait-timeout", String(timeout)]);
+      const completed = pending.then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      );
+      await Promise.race([started, completed]);
+      await vi.advanceTimersByTimeAsync(processingMs - 2000);
 
-    expect(events.filter((event) => event === "processing")).toHaveLength(processingMs / 2000);
-    expect(events).not.toContain("import");
-    expect(state.writeMetadata).not.toHaveBeenCalled();
+      expect(events.filter((event) => event === "processing")).toHaveLength(processingMs / 2000);
+      expect(events).not.toContain("import");
+      expect(state.writeMetadata).not.toHaveBeenCalled();
 
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(await completed).toEqual({
-      value: { integrationId: "integration-1", componentId: "component-version-7" },
-    });
-    expect(events.slice(events.indexOf("available"))).toEqual(
-      flags.includes("--no-wait")
-        ? ["available", "import"]
-        : ["available", "import", "integration-ready"],
-    );
-    expect(events.filter((event) => event === "import")).toHaveLength(1);
-    expect(events.filter((event) => event === "available")).toHaveLength(1);
-    expect(state.writeMetadata).toHaveBeenCalledWith(
-      { integrationId: "integration-1" },
-      { fromDist: true },
-    );
-    expect(vi.getTimerCount()).toBe(0);
-  });
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await completed).toEqual({
+        value: { integrationId: "integration-1", componentId: "component-version-7" },
+      });
+      expect(events.slice(events.indexOf("available"))).toEqual(
+        flags.includes("--no-wait")
+          ? ["available", "import"]
+          : ["available", "import", "integration-ready"],
+      );
+      expect(events.filter((event) => event === "import")).toHaveLength(1);
+      expect(events.filter((event) => event === "available")).toHaveLength(1);
+      expect(state.writeMetadata).toHaveBeenCalledWith(
+        { integrationId: "integration-1" },
+        { fromDist: true },
+      );
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
 
-  it.each([
-    { flags: [] },
-    { flags: ["--no-wait"] },
-  ])("does not import when publication exceeds the timeout with %j", async ({ flags }) => {
-    const { events, started } = emulateProcessing(120_000);
-    const pending = runCommand(ImportCommand, [...flags, "--wait-timeout", "45"]);
-    const completed = pending.then(
-      (value) => ({ value }),
-      (error: unknown) => ({ error }),
-    );
-    await Promise.race([started, completed]);
-    await vi.advanceTimersByTimeAsync(45_000);
-    expect(await completed).toMatchObject({
-      error: {
-        code: "COMMAND_FAILED",
-        message: expect.stringContaining("after 45 seconds, so the definition was not imported"),
-      },
-    });
+  it.each([{ flags: [] }, { flags: ["--no-wait"] }])(
+    "does not import when publication exceeds the timeout with %j",
+    async ({ flags }) => {
+      const { events, started } = emulateProcessing(120_000);
+      const pending = runCommand(ImportCommand, [...flags, "--wait-timeout", "45"]);
+      const completed = pending.then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      );
+      await Promise.race([started, completed]);
+      await vi.advanceTimersByTimeAsync(45_000);
+      expect(await completed).toMatchObject({
+        error: {
+          code: "COMMAND_FAILED",
+          message: expect.stringContaining("after 45 seconds, so the definition was not imported"),
+        },
+      });
 
-    expect(events.filter((event) => event === "processing").length).toBeGreaterThan(20);
-    expect(events).not.toContain("import");
-    expect(state.writeMetadata).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(0);
-  });
+      expect(events.filter((event) => event === "processing").length).toBeGreaterThan(20);
+      expect(events).not.toContain("import");
+      expect(state.writeMetadata).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
 });
 
 describe("optional integration import readiness", () => {
-  it.each([
-    { flags: [] },
-    { flags: ["--wait"] },
-  ])("waits for the integration after the mandatory component wait with $flags", async ({
-    flags,
-  }) => {
-    const { events, started } = emulateProcessing(120_000, 120_000);
-    let settled = false;
-    const completed = runCommand(ImportCommand, [...flags, "--wait-timeout", "180"]).then(
-      (value) => {
-        settled = true;
-        return { value };
-      },
-      (error: unknown) => {
-        settled = true;
-        return { error };
-      },
-    );
-    await Promise.race([started, completed]);
-    await vi.advanceTimersByTimeAsync(120_000);
-    expect(events).toContain("import");
-    expect(events).toContain("integration-processing");
-    expect(settled).toBe(false);
-    await vi.advanceTimersByTimeAsync(118_000);
-    expect(settled).toBe(false);
-    await vi.advanceTimersByTimeAsync(2000);
-    expect(await completed).toEqual({
-      value: { integrationId: "integration-1", componentId: "component-version-7" },
-    });
-    expect(events.at(-1)).toBe("integration-ready");
-    expect(events.filter((event) => event === "available")).toHaveLength(1);
-    expect(vi.getTimerCount()).toBe(0);
-  });
+  it.each([{ flags: [] }, { flags: ["--wait"] }])(
+    "waits for the integration after the mandatory component wait with $flags",
+    async ({ flags }) => {
+      const { events, started } = emulateProcessing(120_000, 120_000);
+      let settled = false;
+      const completed = runCommand(ImportCommand, [...flags, "--wait-timeout", "180"]).then(
+        (value) => {
+          settled = true;
+          return { value };
+        },
+        (error: unknown) => {
+          settled = true;
+          return { error };
+        },
+      );
+      await Promise.race([started, completed]);
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(events).toContain("import");
+      expect(events).toContain("integration-processing");
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(118_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(await completed).toEqual({
+        value: { integrationId: "integration-1", componentId: "component-version-7" },
+      });
+      expect(events.at(-1)).toBe("integration-ready");
+      expect(events.filter((event) => event === "available")).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
 
   it("skips integration readiness with --no-wait but still waits for the component", async () => {
     const { events, started } = emulateProcessing(120_000, Infinity);

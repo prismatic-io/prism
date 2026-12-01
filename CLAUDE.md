@@ -11,6 +11,7 @@ Prism is Prismatic's CLI tool for building, deploying, and supporting integratio
 **Build Tooling**: Uses Bun for building, testing, and bundling (though it's a Node.js runtime package).
 
 **Common Commands**:
+
 ```bash
 # Clean build artifacts
 bun run clean
@@ -42,6 +43,7 @@ bun run test:snapshots            # Update test snapshots
 ### Command Structure
 
 The codebase uses incur with an explicit command catalog:
+
 - Commands are registered in `src/index.ts` and assembled into topic groups in `src/cli.ts`
 - Existing colon-separated topics remain supported (for example, `components:init`)
 - Commands define Zod-backed arguments and options through `defineCommand`
@@ -50,12 +52,14 @@ The codebase uses incur with an explicit command catalog:
 ### Core Modules
 
 **Authentication & API Communication**:
+
 - `src/auth.ts` - OAuth2 PKCE flow for login, token management
 - `src/graphql.ts` - GraphQL client (`gqlRequest` function) for API communication
 - `src/config.ts` - Config file management (`~/.config/prism/config.yml`)
 - All API requests go through GraphQL to `https://app.prismatic.io/api` (or `PRISMATIC_URL` env var)
 
 **Key Utilities**:
+
 - `src/utils/integration/` - Integration import/export, YAML processing, code-native integration handling
 - `src/utils/component/` - Component publishing and signature generation
 - `src/generate/` - Code generation for components from OpenAPI/WSDL specs
@@ -69,6 +73,7 @@ The codebase uses incur with an explicit command catalog:
 ### Code Generation
 
 The CLI can generate:
+
 1. **Components** from OpenAPI specs or WSDL definitions (`components:init`)
 2. **Integrations** from templates (`integrations:init`)
 3. **Format handlers** for data serialization (`components:init:formats`)
@@ -94,6 +99,7 @@ Commands handle both types with different code paths (check for YAML vs package.
 ## Global Flags
 
 All commands inherit these base flags from `PrismaticBaseCommand`:
+
 - `--print-requests` - Debug GraphQL requests
 - `--quiet` - Reduce output verbosity
 
