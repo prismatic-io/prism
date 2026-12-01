@@ -79,28 +79,27 @@ describe("authentication and saved profile lifecycle", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  it.each([
-    "delete",
-    "new login",
-    "tenant switch",
-  ])("rejects refresh after a concurrent %s", async (change) => {
-    const paused = pauseRefresh();
-    const pending = runWithCommandContext(createCommandContext(), getAuthenticatedContext);
-    const rejected = expect(pending).rejects.toThrow(/changed while authenticating/);
-    await paused.started;
-    const configPath = process.env.PRISM_CONFIG_FILE;
-    if (change === "delete") await deleteProfile("original");
-    else
-      await writeProfile("original", {
-        ...profile,
-        accessToken: "newer-token",
-        tenantId: change === "tenant switch" ? "new-tenant" : profile.tenantId,
-      });
-    const expected = await readConfigFile(configPath);
-    paused.finish();
-    await rejected;
-    expect(await readConfigFile(configPath)).toEqual(expected);
-  });
+  it.each(["delete", "new login", "tenant switch"])(
+    "rejects refresh after a concurrent %s",
+    async (change) => {
+      const paused = pauseRefresh();
+      const pending = runWithCommandContext(createCommandContext(), getAuthenticatedContext);
+      const rejected = expect(pending).rejects.toThrow(/changed while authenticating/);
+      await paused.started;
+      const configPath = process.env.PRISM_CONFIG_FILE;
+      if (change === "delete") await deleteProfile("original");
+      else
+        await writeProfile("original", {
+          ...profile,
+          accessToken: "newer-token",
+          tenantId: change === "tenant switch" ? "new-tenant" : profile.tenantId,
+        });
+      const expected = await readConfigFile(configPath);
+      paused.finish();
+      await rejected;
+      expect(await readConfigFile(configPath)).toEqual(expected);
+    },
+  );
 
   it("keeps the request token and endpoint together when the default changes during refresh", async () => {
     const configPath = process.env.PRISM_CONFIG_FILE;

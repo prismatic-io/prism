@@ -190,17 +190,15 @@ it("validates every requested removal before editing files", async () => {
   expect(await registeredManifestKeys(root)).toEqual(new Set(["slack"]));
 });
 
-it.each([
-  "../outside",
-  "slack/../../outside",
-  ".",
-  "..",
-])("rejects unsafe manifest paths: %s", async (key) => {
-  await init();
-  await expect(remove(key)).rejects.toThrow(/Invalid manifest key/);
-  await expect(add(key)).rejects.toThrow(/Invalid manifest key/);
-  expect(spawnProcess).not.toHaveBeenCalled();
-});
+it.each(["../outside", "slack/../../outside", ".", ".."])(
+  "rejects unsafe manifest paths: %s",
+  async (key) => {
+    await init();
+    await expect(remove(key)).rejects.toThrow(/Invalid manifest key/);
+    await expect(add(key)).rejects.toThrow(/Invalid manifest key/);
+    expect(spawnProcess).not.toHaveBeenCalled();
+  },
+);
 
 for (const configuration of ["hosted", "headless"]) {
   it(`typechecks before, during, and after manifest support: ${configuration}`, async () => {

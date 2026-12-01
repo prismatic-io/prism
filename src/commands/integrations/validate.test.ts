@@ -50,21 +50,21 @@ module.exports.default = component;
   return { root, entrypoint: join(directory, "index.js") };
 };
 
-it.each([
-  false,
-  true,
-])("validates SDK registration locally using the import entrypoint (custom trigger %s)", async (customTrigger) => {
-  const { root, entrypoint } = await project("", true, customTrigger);
-  const before = await readdir(root, { recursive: true });
-  const result = await withWorkingDirectory(root, () => runCommand(ValidateCommand, []));
-  expect(result).toEqual({
-    valid: true,
-    entrypoint,
-    componentKey: expect.any(String),
-    flowCount: 2,
-  });
-  expect(await readdir(root, { recursive: true })).toEqual(before);
-});
+it.each([false, true])(
+  "validates SDK registration locally using the import entrypoint (custom trigger %s)",
+  async (customTrigger) => {
+    const { root, entrypoint } = await project("", true, customTrigger);
+    const before = await readdir(root, { recursive: true });
+    const result = await withWorkingDirectory(root, () => runCommand(ValidateCommand, []));
+    expect(result).toEqual({
+      valid: true,
+      entrypoint,
+      componentKey: expect.any(String),
+      flowCount: 2,
+    });
+    expect(await readdir(root, { recursive: true })).toEqual(before);
+  },
+);
 
 it("uses root index.js ahead of dist and package.main", async () => {
   const { root, entrypoint } = await project("", false);

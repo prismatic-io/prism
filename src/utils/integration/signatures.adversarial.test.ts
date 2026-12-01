@@ -10,17 +10,14 @@ const selected = (definition: string) =>
   loadYaml<any>(definition).requiredConfigVars[0].connection.component;
 
 describe("publication signature adversarial cases", () => {
-  it.each([
-    1,
-    "LATEST",
-    "999",
-    null,
-    { signature: "attacker" },
-  ])("discards a forced version alongside the self marker (%j)", (version) => {
-    expect(selected(pinComponentSignatures(yaml({ ...self, version }), [installed]))).toEqual(
-      installed,
-    );
-  });
+  it.each([1, "LATEST", "999", null, { signature: "attacker" }])(
+    "discards a forced version alongside the self marker (%j)",
+    (version) => {
+      expect(selected(pinComponentSignatures(yaml({ ...self, version }), [installed]))).toEqual(
+        installed,
+      );
+    },
+  );
 
   it("rejects a dependency whose identity collides with the CNI wrapper", () => {
     expect(() =>

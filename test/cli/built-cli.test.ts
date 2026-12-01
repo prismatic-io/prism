@@ -62,27 +62,27 @@ describe("built CLI", () => {
   it.each([
     { fixture: "todo-api.json", option: "--open-api-path" },
     { fixture: "NumberConversion.wsdl", option: "--wsdl-path" },
-  ])("generates a component from $fixture without installed dependencies", async ({
-    fixture,
-    option,
-  }) => {
-    const directory = await mkdtemp(join(tmpdir(), "prism-standalone-component-"));
-    try {
-      const spec = fileURLToPath(
-        new URL(`../../src/commands/components/init/fixtures/specs/${fixture}`, import.meta.url),
-      );
-      const result = spawnSync(
-        process.execPath,
-        [entrypoint, "components:init", "generated", option, spec, "--agent", "--yes", "--json"],
-        { cwd: directory, encoding: "utf8", timeout: 30_000 },
-      );
-      expect(result.error).toBeUndefined();
-      expect(result.status, result.stdout + result.stderr).toBe(0);
-      await access(join(directory, "generated", "src", "index.ts"));
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
+  ])(
+    "generates a component from $fixture without installed dependencies",
+    async ({ fixture, option }) => {
+      const directory = await mkdtemp(join(tmpdir(), "prism-standalone-component-"));
+      try {
+        const spec = fileURLToPath(
+          new URL(`../../src/commands/components/init/fixtures/specs/${fixture}`, import.meta.url),
+        );
+        const result = spawnSync(
+          process.execPath,
+          [entrypoint, "components:init", "generated", option, spec, "--agent", "--yes", "--json"],
+          { cwd: directory, encoding: "utf8", timeout: 30_000 },
+        );
+        expect(result.error).toBeUndefined();
+        expect(result.status, result.stdout + result.stderr).toBe(0);
+        await access(join(directory, "generated", "src", "index.ts"));
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("renders public help without internal compatibility names", () => {
     const result = run("--help");
@@ -98,28 +98,28 @@ describe("built CLI", () => {
     expect(result.stdout).toMatch(/pageInfo/);
   });
 
-  it.each([
-    "set",
-    "reset",
-  ])("advertises color choices for %s through the deep command schema", (action) => {
-    const result = run("organization", "theme", "color", action, "--schema", "--format", "json");
-    expect(result.status, result.stderr).toBe(0);
-    const type = JSON.parse(result.stdout).args.properties.type;
-    expect(type.type).toBe("string");
-    expect(type.enum).toEqual(
-      expect.arrayContaining([
-        "primary",
-        "neutral",
-        "link_color",
-        "link-color",
-        "icon_color",
-        "icon-color",
-        "designer_shell",
-        "designer-shell",
-      ]),
-    );
-    expect(type.cli.options).toEqual(type.enum);
-  });
+  it.each(["set", "reset"])(
+    "advertises color choices for %s through the deep command schema",
+    (action) => {
+      const result = run("organization", "theme", "color", action, "--schema", "--format", "json");
+      expect(result.status, result.stderr).toBe(0);
+      const type = JSON.parse(result.stdout).args.properties.type;
+      expect(type.type).toBe("string");
+      expect(type.enum).toEqual(
+        expect.arrayContaining([
+          "primary",
+          "neutral",
+          "link_color",
+          "link-color",
+          "icon_color",
+          "icon-color",
+          "designer_shell",
+          "designer-shell",
+        ]),
+      );
+      expect(type.cli.options).toEqual(type.enum);
+    },
+  );
 
   it("exposes local integration validation through discovery", () => {
     const result = run("integrations", "validate", "--schema");
@@ -218,105 +218,103 @@ it("redacts native manifest-generator failure diagnostics in agent and human mod
   }
 });
 
-it.each([
-  "flag",
-  "environment",
-])("rejects native local scaffolding before any writes with %s policy", async (policy) => {
-  const directory = await mkdtemp(join(tmpdir(), "prism-native-readonly-"));
-  try {
-    for (const route of [["components", "init"], ["components:init"], ["integrations", "init"]]) {
-      const name = "must-not-exist";
-      const result = spawnSync(
+it.each(["flag", "environment"])(
+  "rejects native local scaffolding before any writes with %s policy",
+  async (policy) => {
+    const directory = await mkdtemp(join(tmpdir(), "prism-native-readonly-"));
+    try {
+      for (const route of [["components", "init"], ["components:init"], ["integrations", "init"]]) {
+        const name = "must-not-exist";
+        const result = spawnSync(
+          process.execPath,
+          [
+            entrypoint,
+            ...route,
+            name,
+            "--agent",
+            "--yes",
+            "--json",
+            ...(policy === "flag" ? ["--read-only"] : []),
+          ],
+          {
+            cwd: directory,
+            encoding: "utf8",
+            timeout: 30_000,
+            env: { ...process.env, PRISM_READ_ONLY: policy === "environment" ? "true" : "false" },
+          },
+        );
+        expect(result.status, result.stdout + result.stderr).toBe(2);
+        expect(JSON.parse(result.stdout)).toMatchObject({ code: "READ_ONLY" });
+        expect(await readdir(directory)).toEqual([]);
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+);
+
+it.each([{ route: ["components", "init"] }, { route: ["components:init"] }])(
+  "routes %j positional names to the default initializer",
+  async ({ route }) => {
+    const directory = await mkdtemp(join(tmpdir(), "prism-native-scaffold-"));
+    try {
+      for (const policy of ["flag", "environment"]) {
+        const name = `local-${policy}`;
+        const result = spawnSync(
+          process.execPath,
+          [entrypoint, ...route, name, "--agent", "--yes", "--json"],
+          {
+            cwd: directory,
+            encoding: "utf8",
+            timeout: 30_000,
+            env: { ...process.env, PRISM_READ_ONLY: "false" },
+          },
+        );
+        expect(result.status, result.stdout + result.stderr).toBe(0);
+        const output = JSON.parse(result.stdout);
+        expect(output).toMatchObject({ name, toolchain: "modern" });
+        // Windows cwd can use an 8.3 alias; compare the actual directory identities.
+        expect(await realpath(output.path)).toBe(await realpath(join(directory, name)));
+        await access(join(directory, name, "package.json"));
+      }
+      const explicit = spawnSync(
         process.execPath,
         [
           entrypoint,
-          ...route,
-          name,
+          "components",
+          "init",
+          "component",
+          "--name",
+          "explicit",
+          "--description",
+          "Explicit fixture",
           "--agent",
           "--yes",
           "--json",
-          ...(policy === "flag" ? ["--read-only"] : []),
         ],
         {
           cwd: directory,
           encoding: "utf8",
           timeout: 30_000,
-          env: { ...process.env, PRISM_READ_ONLY: policy === "environment" ? "true" : "false" },
         },
       );
-      expect(result.status, result.stdout + result.stderr).toBe(2);
-      expect(JSON.parse(result.stdout)).toMatchObject({ code: "READ_ONLY" });
-      expect(await readdir(directory)).toEqual([]);
+      expect(explicit.status, explicit.stdout + explicit.stderr).toBe(0);
+      expect(JSON.parse(explicit.stdout)).toMatchObject({ name: "explicit" });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
     }
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
+  },
+);
 
-it.each([
-  { route: ["components", "init"] },
-  { route: ["components:init"] },
-])("routes %j positional names to the default initializer", async ({ route }) => {
-  const directory = await mkdtemp(join(tmpdir(), "prism-native-scaffold-"));
-  try {
-    for (const policy of ["flag", "environment"]) {
-      const name = `local-${policy}`;
-      const result = spawnSync(
-        process.execPath,
-        [entrypoint, ...route, name, "--agent", "--yes", "--json"],
-        {
-          cwd: directory,
-          encoding: "utf8",
-          timeout: 30_000,
-          env: { ...process.env, PRISM_READ_ONLY: "false" },
-        },
-      );
-      expect(result.status, result.stdout + result.stderr).toBe(0);
-      const output = JSON.parse(result.stdout);
-      expect(output).toMatchObject({ name, toolchain: "modern" });
-      // Windows cwd can use an 8.3 alias; compare the actual directory identities.
-      expect(await realpath(output.path)).toBe(await realpath(join(directory, name)));
-      await access(join(directory, name, "package.json"));
-    }
-    const explicit = spawnSync(
-      process.execPath,
-      [
-        entrypoint,
-        "components",
-        "init",
-        "component",
-        "--name",
-        "explicit",
-        "--description",
-        "Explicit fixture",
-        "--agent",
-        "--yes",
-        "--json",
-      ],
-      {
-        cwd: directory,
-        encoding: "utf8",
-        timeout: 30_000,
-      },
-    );
-    expect(explicit.status, explicit.stdout + explicit.stderr).toBe(0);
-    expect(JSON.parse(explicit.stdout)).toMatchObject({ name: "explicit" });
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-it.each([
-  "EPERM",
-  "EACCES",
-  "ENOSPC",
-])("fails native scaffolding when a generated file cannot be written (%s)", async (code) => {
-  const directory = await mkdtemp(join(tmpdir(), "prism-editor-denial-"));
-  try {
-    const preload = join(directory, "deny.cjs");
-    await writeFile(
-      preload,
-      `const fs = require("node:fs");
+it.each(["EPERM", "EACCES", "ENOSPC"])(
+  "fails native scaffolding when a generated file cannot be written (%s)",
+  async (code) => {
+    const directory = await mkdtemp(join(tmpdir(), "prism-editor-denial-"));
+    try {
+      const preload = join(directory, "deny.cjs");
+      await writeFile(
+        preload,
+        `const fs = require("node:fs");
 const original = fs.writeFile;
 fs.writeFile = function(path, ...args) {
   if (String(path).includes(process.env.DENY_SCAFFOLD_PATH)) {
@@ -325,25 +323,26 @@ fs.writeFile = function(path, ...args) {
   }
   return original.call(this, path, ...args);
 };`,
-    );
-    for (const denied of [".vscode", "package.json"]) {
-      const name = denied === ".vscode" ? "editor-denied" : "package-denied";
-      const result = spawnSync(
-        process.execPath,
-        ["--require", preload, entrypoint, "components", "init", name, "--yes"],
-        {
-          cwd: directory,
-          encoding: "utf8",
-          timeout: 30_000,
-          env: { ...process.env, FORCE_HUMAN_MODE: "true", DENY_SCAFFOLD_PATH: denied },
-        },
       );
-      expect(result.error).toBeUndefined();
-      expect(result.status).not.toBe(0);
-      expect(result.stderr + result.stdout).toContain("synthetic permission denial");
-      expect(result.stderr + result.stdout).toContain(code);
+      for (const denied of [".vscode", "package.json"]) {
+        const name = denied === ".vscode" ? "editor-denied" : "package-denied";
+        const result = spawnSync(
+          process.execPath,
+          ["--require", preload, entrypoint, "components", "init", name, "--yes"],
+          {
+            cwd: directory,
+            encoding: "utf8",
+            timeout: 30_000,
+            env: { ...process.env, FORCE_HUMAN_MODE: "true", DENY_SCAFFOLD_PATH: denied },
+          },
+        );
+        expect(result.error).toBeUndefined();
+        expect(result.status).not.toBe(0);
+        expect(result.stderr + result.stdout).toContain("synthetic permission denial");
+        expect(result.stderr + result.stdout).toContain(code);
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true });
     }
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
+  },
+);

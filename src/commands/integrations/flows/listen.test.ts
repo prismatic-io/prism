@@ -285,7 +285,7 @@ describe("ListenCommand", () => {
       expect(result).toBe("WEBHOOK");
     });
 
-    it("should return WEBHOOK when isPollingTrigger is false and scheduleSupport is valid", () => {
+    it("should return WEBHOOK for other non-polling components with valid schedule support", () => {
       const trigger = {
         action: {
           isPollingTrigger: false,

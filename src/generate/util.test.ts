@@ -11,24 +11,27 @@ describe("dependency version lookup", () => {
     [{ version: 123 }, "*"],
     [{ version: "" }, "*"],
     [null, "*"],
-  ])("preserves a usable dependency version for registry response %j", async (response, version) => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(response))));
-    const directory = await fs.mkdtemp(path.join(tmpdir(), "prism-package-version-"));
-    const packagePath = path.join(directory, "package.json");
-    try {
-      await updatePackageJson({
-        path: packagePath,
-        dependencies: { example: "*", pinned: "2.0.0" },
-      });
-      expect(JSON.parse(await fs.readFile(packagePath, "utf8")).dependencies).toEqual({
-        example: version,
-        pinned: "2.0.0",
-      });
-      expect(fetch).toHaveBeenCalledOnce();
-    } finally {
-      await fs.rm(directory, { recursive: true, force: true });
-    }
-  });
+  ])(
+    "preserves a usable dependency version for registry response %j",
+    async (response, version) => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(response))));
+      const directory = await fs.mkdtemp(path.join(tmpdir(), "prism-package-version-"));
+      const packagePath = path.join(directory, "package.json");
+      try {
+        await updatePackageJson({
+          path: packagePath,
+          dependencies: { example: "*", pinned: "2.0.0" },
+        });
+        expect(JSON.parse(await fs.readFile(packagePath, "utf8")).dependencies).toEqual({
+          example: version,
+          pinned: "2.0.0",
+        });
+        expect(fetch).toHaveBeenCalledOnce();
+      } finally {
+        await fs.rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
 });
 
 const getComplexDescription = async () =>

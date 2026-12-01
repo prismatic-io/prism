@@ -47,7 +47,7 @@
   ],
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
-    "@biomejs/biome": "2.4.15",
+    "@biomejs/biome": "2.6.9",
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/near-operation-file-preset": "^6.0.0",
     "@graphql-codegen/typed-document-node": "^8.0.0",

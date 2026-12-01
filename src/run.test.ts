@@ -69,32 +69,32 @@ describe("CLI error output", () => {
     expect(result.stdout).toContain("code: CONFIRMATION_REQUIRED");
   });
 
-  it.each([
-    { mode: [] },
-    { mode: ["--no-agent"] },
-  ])("accepts legacy --no-confirm in non-agent pipelines: $mode", async ({ mode }) => {
-    const result = await runCli(
-      [...mode, "integrations:import", "--no-confirm", "--path", "/missing/integration.yaml"],
-      { HOME: "/tmp", PATH: process.env.PATH },
-    );
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain("Cannot find definition file");
-  });
-
-  it.each([
-    "components:publish",
-    "integrations:import",
-  ])("rejects legacy --no-confirm in explicit and detected agent mode on %s", async (command) => {
-    for (const mode of [["--agent"], []]) {
-      const result = await runCli([...mode, command, "--no-confirm"], {
-        HOME: "/tmp",
-        PATH: process.env.PATH,
-        PRISM_AGENT: "true",
-      });
+  it.each([{ mode: [] }, { mode: ["--no-agent"] }])(
+    "accepts legacy --no-confirm in non-agent pipelines: $mode",
+    async ({ mode }) => {
+      const result = await runCli(
+        [...mode, "integrations:import", "--no-confirm", "--path", "/missing/integration.yaml"],
+        { HOME: "/tmp", PATH: process.env.PATH },
+      );
       expect(result.status).toBe(2);
-      expect(result.stdout).toContain("code: UNKNOWN_FLAG");
-    }
-  });
+      expect(result.stderr).toContain("Cannot find definition file");
+    },
+  );
+
+  it.each(["components:publish", "integrations:import"])(
+    "rejects legacy --no-confirm in explicit and detected agent mode on %s",
+    async (command) => {
+      for (const mode of [["--agent"], []]) {
+        const result = await runCli([...mode, command, "--no-confirm"], {
+          HOME: "/tmp",
+          PATH: process.env.PATH,
+          PRISM_AGENT: "true",
+        });
+        expect(result.status).toBe(2);
+        expect(result.stdout).toContain("code: UNKNOWN_FLAG");
+      }
+    },
+  );
 
   it.each(["profiles:list", "me:token:revoke"])("rejects --no-confirm on %s", async (command) => {
     const result = await runCli(["--agent", command, "--no-confirm"], {
@@ -132,58 +132,60 @@ describe("CLI error output", () => {
 });
 
 describe("Incur human help", () => {
-  it.each([
-    ["customers"],
-    ["help", "customers"],
-  ])("renders a topic separately from its leaf commands: %s", async (...argv) => {
-    const result = await runCli([...argv, "--no-agent"]);
+  it.each([["customers"], ["help", "customers"]])(
+    "renders a topic separately from its leaf commands: %s",
+    async (...argv) => {
+      const result = await runCli([...argv, "--no-agent"]);
 
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("Usage: prism customers <command>");
-    expect(result.stdout).toContain("users   Manage Customer Users");
-    expect(result.stdout).toContain("create  Create a new Customer");
-    expect(result.stdout).toContain("Custom Global Options");
-  });
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain("Usage: prism customers <command>");
+      expect(result.stdout).toContain("users   Manage Customer Users");
+      expect(result.stdout).toContain("create  Create a new Customer");
+      expect(result.stdout).toContain("Custom Global Options");
+    },
+  );
 });
 
 describe("parser compatibility regressions", () => {
-  it.each([
-    "graphql:query",
-    "instances:create",
-  ])("does not intercept %s's -v option as CLI version", async (command) => {
-    const result = await runCli([command, "-v", "{}", "--no-agent"], {
-      HOME: "/tmp",
-      PATH: process.env.PATH,
-    });
-    expect(result.stdout).not.toContain("@prismatic-io/prism/");
-    expect(result.status).not.toBe(0);
-  });
+  it.each(["graphql:query", "instances:create"])(
+    "does not intercept %s's -v option as CLI version",
+    async (command) => {
+      const result = await runCli([command, "-v", "{}", "--no-agent"], {
+        HOME: "/tmp",
+        PATH: process.env.PATH,
+      });
+      expect(result.stdout).not.toContain("@prismatic-io/prism/");
+      expect(result.status).not.toBe(0);
+    },
+  );
 
-  it.each([
-    [[]],
-    [["--json"]],
-    [["--format", "yaml"]],
-  ])("returns usage errors consistently with format %j", async (format) => {
-    const result = await runCli(["--agent", ...format, "customers:list", "--bogus"], {
-      HOME: "/tmp",
-      PATH: process.env.PATH,
-    });
-    expect(result.status).toBe(2);
-    expect(result.stderr).toBe("");
-    expect(result.stdout).toContain("UNKNOWN_FLAG");
-  });
+  it.each([[[]], [["--json"]], [["--format", "yaml"]]])(
+    "returns usage errors consistently with format %j",
+    async (format) => {
+      const result = await runCli(["--agent", ...format, "customers:list", "--bogus"], {
+        HOME: "/tmp",
+        PATH: process.env.PATH,
+      });
+      expect(result.status).toBe(2);
+      expect(result.stderr).toBe("");
+      expect(result.stdout).toContain("UNKNOWN_FLAG");
+    },
+  );
 
-  it.each([
-    "integrations:available",
-    "integrations:marketplace",
-  ])("guards legacy mutations in %s", async (command) => {
-    const result = await runCli(["--agent", "--yes", "--read-only", command, "id", "--available"], {
-      HOME: "/tmp",
-      PATH: process.env.PATH,
-    });
-    expect(result.status).toBe(2);
-    expect(result.stdout).toContain("READ_ONLY");
-  });
+  it.each(["integrations:available", "integrations:marketplace"])(
+    "guards legacy mutations in %s",
+    async (command) => {
+      const result = await runCli(
+        ["--agent", "--yes", "--read-only", command, "id", "--available"],
+        {
+          HOME: "/tmp",
+          PATH: process.env.PATH,
+        },
+      );
+      expect(result.status).toBe(2);
+      expect(result.stdout).toContain("READ_ONLY");
+    },
+  );
 });
 
 it.each([
@@ -216,15 +218,18 @@ describe("native incur entrypoints", () => {
     expect(result.stdout).toContain("customers:list");
   });
 
-  it.each([
-    "customers:create",
-    "customers create",
-  ])("completes local flags for %s", async (route) => {
-    const parts = route.split(" ");
-    const result = await runCli(["--", "prism", ...parts, "--na"], completionEnv(parts.length + 1));
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain("--name");
-  });
+  it.each(["customers:create", "customers create"])(
+    "completes local flags for %s",
+    async (route) => {
+      const parts = route.split(" ");
+      const result = await runCli(
+        ["--", "prism", ...parts, "--na"],
+        completionEnv(parts.length + 1),
+      );
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain("--name");
+    },
+  );
 
   it("registers native completion hooks in agent mode", async () => {
     const result = await runCli(["--agent", "completions", "bash"], {

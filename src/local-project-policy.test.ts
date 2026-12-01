@@ -7,27 +7,28 @@ import { Commands } from "./index.js";
 import { runCommand } from "./test-command.js";
 
 describe("read-only project creation", () => {
-  it.each([
-    "flag",
-    "environment",
-  ])("blocks project creation before writing files with %s read-only policy", async (policy) => {
-    const root = await mkdtemp(join(tmpdir(), "prism-read-only-"));
-    if (policy === "environment") vi.stubEnv("PRISM_READ_ONLY", "true");
-    const approval = ["--agent", "--yes", ...(policy === "flag" ? ["--read-only"] : [])];
-    try {
-      for (const [command, name] of [
-        ["integrations:init", "order-bridge"],
-        ["components:init", "private-service"],
-      ] as const) {
-        await expect(
-          withWorkingDirectory(root, () => runCommand(Commands[command], [name, ...approval])),
-        ).rejects.toMatchObject({ code: "READ_ONLY" });
-        expect(await readdir(root)).toEqual([]);
+  it.each(["flag", "environment"])(
+    "blocks project creation before writing files with %s read-only policy",
+    async (policy) => {
+      const root = await mkdtemp(join(tmpdir(), "prism-read-only-"));
+      if (policy === "environment") vi.stubEnv("PRISM_READ_ONLY", "true");
+      const approval = ["--agent", "--yes", ...(policy === "flag" ? ["--read-only"] : [])];
+      try {
+        for (const [command, name] of [
+          ["integrations:init", "order-bridge"],
+          ["components:init", "private-service"],
+        ] as const) {
+          await expect(
+            withWorkingDirectory(root, () => runCommand(Commands[command], [name, ...approval])),
+          ).rejects.toMatchObject({ code: "READ_ONLY" });
+          expect(await readdir(root)).toEqual([]);
+        }
+      } finally {
+        await rm(root, { recursive: true, force: true });
       }
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  }, 20_000);
+    },
+    20_000,
+  );
 
   it.each([
     ["components:publish", []],

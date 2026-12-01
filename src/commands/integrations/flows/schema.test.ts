@@ -24,13 +24,13 @@ describe("native streaming input schemas", () => {
     ).toMatchObject({ "flow-name": "named", timeout: 1200, output: "./payloads" });
   });
 
-  it.each([
-    "tail-logs",
-    "tail-results",
-  ])("retains the conditional schema rules with --%s", (tail) => {
-    expect(testFlagsSchema.safeParse({ "result-file": "results.json" }).success).toBe(false);
-    expect(testFlagsSchema.safeParse({ "result-file": "results.json", [tail]: true }).success).toBe(
-      true,
-    );
-  });
+  it.each(["tail-logs", "tail-results"])(
+    "retains the conditional schema rules with --%s",
+    (tail) => {
+      expect(testFlagsSchema.safeParse({ "result-file": "results.json" }).success).toBe(false);
+      expect(
+        testFlagsSchema.safeParse({ "result-file": "results.json", [tail]: true }).success,
+      ).toBe(true);
+    },
+  );
 });

@@ -248,16 +248,15 @@ describe("parseTestApiKeys", () => {
   });
 });
 
-it.each([
-  null,
-  { definition: null },
-  { definition: "" },
-])("rejects unavailable integration definitions: %j", async (integration) => {
-  mockGqlRequest.mockResolvedValueOnce({ integration });
-  await expect(getIntegrationDefinition("integration-id")).rejects.toThrow(
-    "Integration not found: integration-id",
-  );
-});
+it.each([null, { definition: null }, { definition: "" }])(
+  "rejects unavailable integration definitions: %j",
+  async (integration) => {
+    mockGqlRequest.mockResolvedValueOnce({ integration });
+    await expect(getIntegrationDefinition("integration-id")).rejects.toThrow(
+      "Integration not found: integration-id",
+    );
+  },
+);
 
 it("returns the integration definition unchanged", async () => {
   const definition = "name: Example\nconfigPages: []\n";

@@ -172,24 +172,24 @@ describe("theme actions", () => {
     expect(updates[0].properties).toContainEqual({ type: "disable_elevation", value: "true" });
   });
 
-  it.each([
-    "border-radius:reset",
-    "elevation:reset",
-  ])("%s preserves unrelated properties", async (name) => {
-    await command(name, "--variant", "embedded-light");
-    expect(updates[0].properties).toContainEqual({ type: "disable_elevation", value: "true" });
-    expect(updates[0].properties).toContainEqual({
-      type: "border_radius",
-      value: "4",
-      variant: "light",
-    });
-    if (name === "border-radius:reset")
-      expect(updates[0].properties).not.toContainEqual({
+  it.each(["border-radius:reset", "elevation:reset"])(
+    "%s preserves unrelated properties",
+    async (name) => {
+      await command(name, "--variant", "embedded-light");
+      expect(updates[0].properties).toContainEqual({ type: "disable_elevation", value: "true" });
+      expect(updates[0].properties).toContainEqual({
         type: "border_radius",
-        value: "6",
-        variant: "embedded_light",
+        value: "4",
+        variant: "light",
       });
-  });
+      if (name === "border-radius:reset")
+        expect(updates[0].properties).not.toContainEqual({
+          type: "border_radius",
+          value: "6",
+          variant: "embedded_light",
+        });
+    },
+  );
 
   it.each([
     ["color:set", ["primary", "indigo", "--variant", "light"]],
