@@ -4,6 +4,14 @@ query instance($id: ID!) {
       nodes {
         requiredConfigVariable {
           key
+          connection {
+            key
+          }
+          scopedConfigVariable {
+            connection {
+              key
+            }
+          }
           connectionTemplate {
             inputFieldTemplates {
               nodes {

@@ -17,6 +17,8 @@ export type IntegrationQuery = {
         meta: unknown;
         requiredConfigVariable: {
           key: string;
+          connection: { key: string } | null;
+          scopedConfigVariable: { connection: { key: string } | null } | null;
           connectionTemplate: {
             inputFieldTemplates: {
               nodes: Array<{ value: string | null; inputField: { key: string } }>;
@@ -81,6 +83,38 @@ export const IntegrationDocument = {
                                 kind: "SelectionSet",
                                 selections: [
                                   { kind: "Field", name: { kind: "Name", value: "key" } },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "connection" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        { kind: "Field", name: { kind: "Name", value: "key" } },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: "Field",
+                                    name: { kind: "Name", value: "scopedConfigVariable" },
+                                    selectionSet: {
+                                      kind: "SelectionSet",
+                                      selections: [
+                                        {
+                                          kind: "Field",
+                                          name: { kind: "Name", value: "connection" },
+                                          selectionSet: {
+                                            kind: "SelectionSet",
+                                            selections: [
+                                              {
+                                                kind: "Field",
+                                                name: { kind: "Name", value: "key" },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
                                   {
                                     kind: "Field",
                                     name: { kind: "Name", value: "connectionTemplate" },
