@@ -75,6 +75,47 @@ it.each([JSON.stringify({ session: "session-value" }), { session: "session-value
   },
 );
 
+it.each([
+  { connection: { key: "oauth2" }, scopedConfigVariable: null },
+  { connection: null, scopedConfigVariable: { connection: { key: "oauth2" } } },
+])("includes the connection key and config variable key for %j", async (source) => {
+  vi.mocked(gqlRequest).mockResolvedValue({
+    instance: {
+      configVariables: {
+        nodes: [
+          {
+            requiredConfigVariable: { key: "Slack Connection", ...source },
+            inputs: { nodes: [{ name: "token", value: "test-token" }] },
+            meta: null,
+          },
+        ],
+      },
+    },
+  });
+  const directory = await mkdtemp(path.join(tmpdir(), "prism-dev-run-key-"));
+  const script = path.join(directory, "child.cjs");
+  try {
+    await writeFile(script, "process.stdout.write(process.env.PRISMATIC_CONNECTION_VALUE);");
+    const events = await runCommand(RunCommand, [
+      "--agent",
+      "--yes",
+      "--instanceId",
+      "instance-id",
+      "--connectionKey",
+      "Slack Connection",
+      process.execPath,
+      script,
+    ]);
+    expect(JSON.parse((events as { data: string }[])[0].data)).toEqual({
+      key: "oauth2",
+      configVarKey: "Slack Connection",
+      fields: { token: "test-token" },
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 it.each([{}, { integrationId: "integration", instanceId: "instance" }])(
   "rejects ambiguous connection origins in the native schema: %j",
   async (origins) => {

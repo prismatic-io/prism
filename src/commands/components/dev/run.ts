@@ -112,12 +112,19 @@ prism components dev run --instanceId INSTANCE_ID -c "Slack Connection" -- yarn 
       ...Object.fromEntries((inputs?.nodes ?? []).map(({ name, value }) => [name, value])),
     };
 
+    // Org-activated connections reference their component connection through the scoped config variable
+    const componentConnectionKey = (
+      requiredConfigVariable.connection ?? requiredConfigVariable.scopedConfigVariable?.connection
+    )?.key;
+
     const value = JSON.stringify({
       ...(typeof meta === "string"
         ? JSON.parse(meta)
         : meta && typeof meta === "object"
           ? meta
           : {}),
+      ...(componentConnectionKey ? { key: componentConnectionKey } : {}),
+      configVarKey: requiredConfigVariable.key,
       fields,
     });
 
