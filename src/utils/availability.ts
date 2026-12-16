@@ -1,6 +1,8 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "incur";
 import { commandSignal } from "../command.js";
+import { CommandFailedError } from "../errors.js";
+import { CodeNativeComponentAvailabilityDocument } from "../graphql/operations/codeNativeComponentAvailability.generated.js";
 import { ComponentVersionAvailabilityDocument as COMPONENT_VERSION_AVAILABILITY } from "../graphql/operations/componentVersionAvailability.generated.js";
 import { IntegrationImportAvailabilityDocument } from "../graphql/operations/integrationImportAvailability.generated.js";
 import { IntegrationVersionAvailabilityDocument as INTEGRATION_VERSION_AVAILABILITY } from "../graphql/operations/integrationVersionAvailability.generated.js";
@@ -76,6 +78,23 @@ export const isComponentVersionAvailable = async (componentId: string): Promise<
 
 export const waitForComponentVersion = (componentId: string, options: WaitOptions) =>
   pollUntil(() => isComponentVersionAvailable(componentId), options);
+
+export const isCodeNativeComponentAvailable = async (componentId: string): Promise<boolean> => {
+  const { codeNativeComponentAvailable } = await gqlRequest({
+    document: CodeNativeComponentAvailabilityDocument,
+    variables: { componentId },
+  });
+  if (codeNativeComponentAvailable === null) {
+    throw new CommandFailedError({
+      message:
+        "Prism could not check the component published for this Code Native Integration, so it cannot tell when the uploaded package has finished processing. Check that you can edit the integration.",
+    });
+  }
+  return codeNativeComponentAvailable;
+};
+
+export const waitForCodeNativeComponent = (componentId: string, options: WaitOptions) =>
+  pollUntil(() => isCodeNativeComponentAvailable(componentId), options);
 
 export const isIntegrationVersionAvailable = async (
   integrationId: string,
