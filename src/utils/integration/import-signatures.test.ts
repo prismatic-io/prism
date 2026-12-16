@@ -31,7 +31,7 @@ vi.mock("../component/publish.js", async (original) => ({
 }));
 vi.mock("../availability.js", async (original) => ({
   ...(await original<typeof import("../availability.js")>()),
-  waitForComponentVersion: mocks.wait,
+  waitForCodeNativeComponent: mocks.wait,
 }));
 vi.mock("../../graphql.js", () => ({ gqlRequest: mocks.gql }));
 
