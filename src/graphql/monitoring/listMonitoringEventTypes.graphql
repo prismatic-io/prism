@@ -1,0 +1,6 @@
+query listMonitoringEventTypes {
+  webhookEventTypes {
+    id
+    name
+  }
+}

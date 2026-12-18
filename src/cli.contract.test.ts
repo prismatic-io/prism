@@ -128,6 +128,8 @@ const additiveCommandIds = new Set([
   "monitoring:subscriptions:get",
   "monitoring:subscriptions:list",
   "monitoring:subscriptions:update",
+  "monitoring:event-types:get",
+  "monitoring:event-types:list",
   "organization:theme:get",
   "organization:theme:color:set",
   "organization:theme:color:reset",
