@@ -1,0 +1,15 @@
+mutation updateMonitoringSubscription($input: UpdateMonitoringSubscriptionInput!) {
+  updateMonitoringSubscription(input: $input) {
+    monitoringSubscription {
+      id
+      warnings {
+        code
+        message
+      }
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}

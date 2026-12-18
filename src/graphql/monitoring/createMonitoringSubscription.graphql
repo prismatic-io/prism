@@ -1,0 +1,15 @@
+mutation createMonitoringSubscription($input: CreateMonitoringSubscriptionInput!) {
+  createMonitoringSubscription(input: $input) {
+    monitoringSubscription {
+      id
+      warnings {
+        code
+        message
+      }
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}
