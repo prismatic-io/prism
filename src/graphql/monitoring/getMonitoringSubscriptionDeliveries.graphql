@@ -1,0 +1,60 @@
+query getMonitoringSubscriptionDeliveries(
+  $id: ID!
+  $since: DateTime!
+  $until: DateTime!
+  $after: String
+  $first: Int
+) {
+  monitoringSubscriptionDeliveryMetrics(
+    subscriptionId: $id
+    timestampGte: $since
+    timestampLte: $until
+  ) {
+    summary {
+      successCount
+      failureCount
+      statusCounts {
+        statusCode
+        succeeded
+        failureReason
+        count
+      }
+      lastFailure {
+        timestamp
+        statusCode
+        failureReason
+        destination {
+          id
+          name
+        }
+      }
+    }
+    destinations(after: $after, first: $first) {
+      nodes {
+        destination {
+          id
+          name
+        }
+        summary {
+          successCount
+          failureCount
+          statusCounts {
+            statusCode
+            succeeded
+            failureReason
+            count
+          }
+          lastFailure {
+            timestamp
+            statusCode
+            failureReason
+          }
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+query getMonitoringDestinationDeliveries($id: ID!, $since: DateTime!, $until: DateTime!) {
+  monitoringDestinationDeliveryMetrics(
+    destinationId: $id
+    timestampGte: $since
+    timestampLte: $until
+  ) {
+    summary {
+      successCount
+      failureCount
+      statusCounts {
+        statusCode
+        succeeded
+        failureReason
+        count
+      }
+      lastFailure {
+        timestamp
+        statusCode
+        failureReason
+        subscription {
+          id
+          name
+        }
+      }
+    }
+  }
+}
