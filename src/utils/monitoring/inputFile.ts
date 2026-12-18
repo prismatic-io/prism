@@ -15,7 +15,8 @@ export const inputFileOption = () => ({
 });
 
 type LoadInputFileOptions<S extends z.ZodType> = {
-  file: string;
+  /** Omit to validate the overrides alone, so commands accept the same fields as flags. */
+  file?: string;
   schema: S;
   /** Values set by flags. They take precedence over the same fields in the file. */
   overrides?: Record<string, unknown>;
@@ -174,7 +175,10 @@ export const loadInputFile = async <S extends z.ZodType>({
   warnOnNull = false,
 }: LoadInputFileOptions<S>): Promise<z.output<S>> => {
   const label = file === "-" ? "stdin" : file;
-  const { value: parsed, lineOf } = parseSource(await readSource(file), label);
+  const { value: parsed, lineOf } =
+    file === undefined
+      ? { value: {}, lineOf: () => undefined }
+      : parseSource(await readSource(file), label ?? "");
   if (!isPlainObject(parsed))
     throw new ValidationError({ message: `${label} must contain an object at the top level` });
 

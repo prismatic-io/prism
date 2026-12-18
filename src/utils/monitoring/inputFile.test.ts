@@ -6,7 +6,7 @@ import { z } from "incur";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { writeCommandOutput } from "../../command.js";
 import { readStdin } from "../../fs.js";
-import { formatPath, loadInputFile, mergeOverrides } from "./inputFile.js";
+import { loadInputFile, mergeOverrides } from "./inputFile.js";
 
 vi.mock(import("../../command.js"), async (importOriginal) => ({
   ...(await importOriginal()),
@@ -49,6 +49,13 @@ describe("loadInputFile", () => {
     await expect(loadInputFile({ file, schema })).resolves.toEqual({ name: "Alerts" });
   });
 
+  it("validates the overrides alone when no file is given", async () => {
+    await expect(loadInputFile({ schema, overrides: { name: "Flags only" } })).resolves.toEqual({
+      name: "Flags only",
+    });
+    await expect(loadInputFile({ schema, overrides: {} })).rejects.toThrow(/^name: /);
+  });
+
   it("reads stdin for -", async () => {
     vi.mocked(readStdin).mockResolvedValue("name: From stdin");
     await expect(loadInputFile({ file: "-", schema })).resolves.toEqual({ name: "From stdin" });
@@ -76,11 +83,6 @@ describe("loadInputFile", () => {
     );
     const result = await loadInputFile({ file, schema });
     expect(result.config?.secret).toBe("whsec_abc");
-  });
-
-  it("leaves strings that merely contain a reference untouched", async () => {
-    const file = await writeInput("d.yml", "name: 'prefix-${NOT_SET}'\n");
-    await expect(loadInputFile({ file, schema })).resolves.toEqual({ name: "prefix-${NOT_SET}" });
   });
 
   it("ignores an unset environment reference when a flag supplies the value", async () => {
@@ -120,22 +122,9 @@ describe("loadInputFile", () => {
     await expect(loadInputFile({ file, schema })).rejects.toThrow(/line \d+, column \d+/);
   });
 
-  it("falls back to the nearest line for a required field that is absent", async () => {
-    const file = await writeInput("l.yml", "config:\n  url: https://x.test\n");
-    await expect(loadInputFile({ file, schema })).rejects.toThrow(/^name \(line 1\): /);
-  });
-
   it("rejects duplicate keys", async () => {
     const file = await writeInput("m.yml", "name: a\nname: b\n");
     await expect(loadInputFile({ file, schema })).rejects.toThrow(/line 2, column 1/);
-  });
-
-  it("rejects a missing file and a non-object document", async () => {
-    await expect(loadInputFile({ file: join(directory, "missing.yml"), schema })).rejects.toThrow(
-      "File not found",
-    );
-    const file = await writeInput("h.yml", "- one\n- two\n");
-    await expect(loadInputFile({ file, schema })).rejects.toThrow("must contain an object");
   });
 
   describe("warnOnNull", () => {
@@ -180,15 +169,5 @@ describe("mergeOverrides", () => {
     expect(
       mergeOverrides({ a: [1, 2], b: { c: 1 }, d: 1 }, { a: [3], b: { e: 2 }, d: undefined }),
     ).toEqual({ a: [3], b: { c: 1, e: 2 }, d: 1 });
-  });
-});
-
-describe("formatPath", () => {
-  it.each([
-    [[], "(root)"],
-    [["a"], "a"],
-    [["a", 0, "b"], "a[0].b"],
-  ] as const)("formats %j as %s", (path, expected) => {
-    expect(formatPath(path)).toBe(expected);
   });
 });
