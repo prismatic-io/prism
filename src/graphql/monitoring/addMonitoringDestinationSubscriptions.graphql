@@ -1,0 +1,11 @@
+mutation addMonitoringDestinationSubscriptions($id: ID!, $subscriptionIds: [ID]!) {
+  addMonitoringDestinationSubscriptions(input: { id: $id, subscriptionIds: $subscriptionIds }) {
+    monitoringDestination {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}

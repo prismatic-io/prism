@@ -1,0 +1,12 @@
+mutation testMonitoringDestination($id: ID!) {
+  testMonitoringDestination(input: { id: $id }) {
+    result {
+      queued
+      destinationEventId
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}

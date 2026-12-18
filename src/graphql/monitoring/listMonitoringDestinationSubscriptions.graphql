@@ -1,0 +1,13 @@
+query listMonitoringDestinationSubscriptions($destination: ID!, $after: String, $first: Int) {
+  monitoringSubscriptions(destinationId: $destination, after: $after, first: $first) {
+    nodes {
+      id
+      name
+      active
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

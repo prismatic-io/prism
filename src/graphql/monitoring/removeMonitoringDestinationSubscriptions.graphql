@@ -1,0 +1,11 @@
+mutation removeMonitoringDestinationSubscriptions($id: ID!, $subscriptionIds: [ID]!) {
+  removeMonitoringDestinationSubscriptions(input: { id: $id, subscriptionIds: $subscriptionIds }) {
+    monitoringDestination {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}
