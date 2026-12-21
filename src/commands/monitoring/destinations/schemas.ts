@@ -41,6 +41,15 @@ export const destinationUpdateSchema = z.strictObject({
     .optional(),
 });
 
+export const destinationRowSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    type: z.string(),
+    url: z.string(),
+  })
+  .partial();
+
 export const destinationDocumentOutput = z.object({
   id: z.string(),
   name: z.string(),

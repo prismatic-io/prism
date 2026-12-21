@@ -1,0 +1,16 @@
+query listMonitoringDestinations($after: String, $first: Int, $search: String) {
+  monitoringDestinations(after: $after, first: $first, name_Icontains: $search) {
+    nodes {
+      id
+      name
+      type
+      config {
+        url
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
