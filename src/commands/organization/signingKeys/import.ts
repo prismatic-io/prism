@@ -6,7 +6,7 @@ import { warningsOutput } from "../../../output.js";
 export default Cli.command({
   output: z.object({ signingKeyId: z.string() }).extend(warningsOutput),
   description:
-    "Import a RSA public key for use with embedded marketplace.\nYou can use openssl to generate a new RSA key pair and import the public key.",
+    "Import an RSA public key for use with embedded marketplace.\nYou can use openssl to generate a new RSA key pair and import the public key.",
   hint: "Generate keys with openssl genrsa -out my-private-key.pem 2048, then openssl rsa -in my-private-key.pem -pubout -out my-public-key.pub.",
   examples: [
     { description: "Import the public key:", options: { "public-key-file": "my-public-key.pub" } },

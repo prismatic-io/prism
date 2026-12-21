@@ -6644,7 +6644,7 @@
     "organization:signing-keys:import": {
       "aliases": [],
       "args": {},
-      "description": "Import a RSA public key for use with embedded marketplace.\nYou can use openssl to generate a new RSA key pair and import the public key.",
+      "description": "Import an RSA public key for use with embedded marketplace.\nYou can use openssl to generate a new RSA key pair and import the public key.",
       "examples": [
         {
           "description": "Generate an RSA private key using openssl:",
