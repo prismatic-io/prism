@@ -7,12 +7,42 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean };
   Int: { input: number; output: number };
   Float: { input: number; output: number };
+  /**
+   * The `BigInt` scalar type represents non-fractional whole numeric values.
+   * `BigInt` is not constrained to 32-bit like the `Int` type and thus is a less
+   * compatible type.
+   */
   BigInt: { input: string | number; output: string };
+  /**
+   * The `Date` scalar type represents a Date
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   Date: { input: string; output: string };
+  /**
+   * The `DateTime` scalar type represents a DateTime
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   DateTime: { input: string; output: string };
+  /**
+   * The `GenericScalar` scalar type represents a generic
+   * GraphQL scalar value that could be:
+   * String, Boolean, Int, Float, List or Object.
+   */
   GenericScalar: { input: unknown; output: unknown };
+  /**
+   * Represents an object that could be JSON, and if so, ensures that type coercion
+   * doesn't destroy the syntax. If not just treat it as a string. It is expected
+   * that the DB column that backs an input of this type is a TextField.
+   */
   JSONOrString: { input: unknown; output: unknown };
+  /** Represents a JSON serialized string. */
   JSONString: { input: unknown; output: unknown };
+  /**
+   * Leverages the internal Python implementation of UUID (uuid.UUID) to provide native UUID objects
+   * in fields, resolvers and input.
+   */
   UUID: { input: string; output: string };
 };
 
@@ -33,6 +63,8 @@ export enum ActionDataSourceType {
   Credential = "CREDENTIAL",
   /** Date */
   Date = "DATE",
+  /** Fieldmapping */
+  Fieldmapping = "FIELDMAPPING",
   /** Jsonform */
   Jsonform = "JSONFORM",
   /** Number */
@@ -195,6 +227,22 @@ export type ActivityOrder = {
 export enum ActivityOrderField {
   Timestamp = "TIMESTAMP",
 }
+
+export type AddMonitoringDestinationGroupMembersInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  memberIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+};
+
+export type AddMonitoringDestinationSubscriptionsInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  subscriptionIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+};
 
 export type AdministerObjectPermissionInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -379,6 +427,13 @@ export type BulkDisableInstancesUsingCustomerConnectionInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type BulkReplayExecutionBatchesInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ExecutionBatches to replay. No more than 100 may be specified. */
+  ids: Array<InputMaybe<Scalars["ID"]["input"]>>;
+};
+
 export type BulkReplayExecutionsInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
@@ -390,6 +445,13 @@ export type BulkUpdateInstancesToLatestIntegrationVersionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
   /** The ID of the Integration to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type CancelAllQueuedExecutionsForInstanceInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the Instance to mutate. */
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
@@ -434,6 +496,8 @@ export type ClearFifoWorkingSetInput = {
 export type ComponentDefinitionInput = {
   /** Specifies how the Component handles Authorization. */
   authorization?: InputMaybe<AuthorizationDefinition>;
+  /** The configuration initialization Server Function for the Component. */
+  configurationInit?: InputMaybe<ConfigurationInitDefinitionInput>;
   /** Specifies how the Component is displayed. */
   display: ComponentDisplayDefinition;
   /** The URL that specifies where the Component documentation exists. */
@@ -529,6 +593,11 @@ export enum ConcurrencyLimitSource {
   Customer = "CUSTOMER",
   Tenant = "TENANT",
 }
+
+export type ConfigurationInitDefinitionInput = {
+  /** The keys of the connection Config Variables required to initialize the Instance configuration. */
+  connections?: InputMaybe<Array<Scalars["String"]["input"]>>;
+};
 
 /** Represents a collection of data that defines a Component Connection. */
 export type ConnectionDefinitionInput = {
@@ -651,6 +720,8 @@ export enum ConnectionTemplateOrderField {
 export type ConvertLowCodeIntegrationInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The configuration type of the generated integration. Defaults to hosted. */
+  configurationType?: InputMaybe<Scalars["String"]["input"]>;
   /** Optional YAML definition to convert directly, as an alternative to providing an integration id. */
   definition?: InputMaybe<Scalars["String"]["input"]>;
   /** The ID of the Integration to mutate. */
@@ -879,6 +950,38 @@ export type CreateIntegrationInput = {
   name: Scalars["String"]["input"];
 };
 
+export type CreateMonitoringDestinationGroupInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** Name of the Destination. */
+  name: Scalars["String"]["input"];
+};
+
+export type CreateMonitoringDestinationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The type-specific settings of the Destination. A webhook endpoint has a url, optional headers, and an optional signing secret. */
+  config: MonitoringDestinationConfigInput;
+  /** Name of the Destination. */
+  name: Scalars["String"]["input"];
+};
+
+export type CreateMonitoringSubscriptionInput = {
+  /** Whether this Subscription is currently delivering events. */
+  active?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** Additional notes about this Subscription. */
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  destinationIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+  /** The Subscription to which this event type belongs. */
+  eventTypes?: InputMaybe<Array<InputMaybe<MonitoringEventTypeInput>>>;
+  /** Name of the Subscription. */
+  name: Scalars["String"]["input"];
+  /** An empty list matches subscribed event types across the organization. Omit on update to keep the existing scopes. */
+  scopes?: InputMaybe<Array<InputMaybe<MonitoringScopeInput>>>;
+};
+
 export type CreateOnPremiseResourceJwtInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
@@ -971,6 +1074,7 @@ export type CreateTestCaseInput = {
 export type CreateUserLevelConfigInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  configuration?: InputMaybe<Scalars["String"]["input"]>;
   /** The Instance with which the User Level Config is associated. */
   instance: Scalars["ID"]["input"];
 };
@@ -1224,6 +1328,20 @@ export type DeleteIntegrationVersionInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type DeleteMonitoringDestinationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type DeleteMonitoringSubscriptionInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringSubscription to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
 export type DeleteOnPremiseResourceInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1301,6 +1419,22 @@ export type DeleteWorkflowTemplateInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type DeliveryDestinationOrder = {
+  /** The direction to order by. */
+  direction: OrderDirection;
+  field: DeliveryDestinationOrderField;
+};
+
+export enum DeliveryDestinationOrderField {
+  SuccessRate = "SUCCESS_RATE",
+}
+
+export enum DeliveryFailureReason {
+  ConnectionError = "CONNECTION_ERROR",
+  InvalidPayloadTemplate = "INVALID_PAYLOAD_TEMPLATE",
+  Timeout = "TIMEOUT",
+}
+
 export type DeployInstanceInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
@@ -1314,6 +1448,15 @@ export enum DeployedInstancesQuantity {
   Multiple = "MULTIPLE",
   One = "ONE",
   Zero = "ZERO",
+}
+
+export enum DestinationType {
+  /** Email */
+  Email = "EMAIL",
+  /** Group */
+  Group = "GROUP",
+  /** Webhook Endpoint */
+  WebhookEndpoint = "WEBHOOK_ENDPOINT",
 }
 
 export type DisableWorkflowInput = {
@@ -1350,6 +1493,12 @@ export type DisconnectUserLevelConnectionInput = {
   /** The ID of the UserLevelConfigVariable to mutate. */
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
+
+export enum DiscoveryStatus {
+  Active = "ACTIVE",
+  Completed = "COMPLETED",
+  Failed = "FAILED",
+}
 
 export type EnableWorkflowInput = {
   /** A unique identifier for the client performing the mutation. */
@@ -1400,6 +1549,7 @@ export enum EventType {
   LogEvent = "LOG_EVENT",
   StepResult = "STEP_RESULT",
   TriggerPayload = "TRIGGER_PAYLOAD",
+  WebhookDelivery = "WEBHOOK_DELIVERY",
 }
 
 /** Allows specifying which field and direction to order by. */
@@ -1436,6 +1586,16 @@ export type ExecutionInvokedByInput = {
   /** The timestamp at which the invoking execution started. */
   startedAt: Scalars["DateTime"]["input"];
 };
+
+export enum ExecutionRunBatchRole {
+  Discovery = "DISCOVERY",
+  Processing = "PROCESSING",
+}
+
+export enum ExecutionRunBatchStatus {
+  Completed = "COMPLETED",
+  Failed = "FAILED",
+}
 
 export enum ExecutionRunInvokeType {
   AiAgent = "AI_AGENT",
@@ -1561,6 +1721,16 @@ export type FetchDataSourceContentInput = {
   inputs?: InputMaybe<Array<InputMaybe<InputExpression>>>;
 };
 
+/** How the deploying User can change a mapping that the author defines. */
+export enum FieldMappingRuleMode {
+  /** The mapping is a suggestion. The deploying User can remove it, and selects any field that the rule does not specify. */
+  Optional = "OPTIONAL",
+  /** The mapping must be present. The deploying User selects any field that the rule does not specify. */
+  Required = "REQUIRED",
+  /** The mapping is fixed. The deploying User cannot change or remove it. */
+  Static = "STATIC",
+}
+
 export enum FilterFieldDataType {
   Boolean = "BOOLEAN",
   Datetime = "DATETIME",
@@ -1590,7 +1760,23 @@ export type ForkIntegrationInput = {
   parent: Scalars["ID"]["input"];
 };
 
+export type ForkWorkflowInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The description of the new Workflow. When it is not given, the new Workflow keeps the description of the source. */
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the Integration to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The name of the new Workflow. */
+  name: Scalars["String"]["input"];
+};
+
 export type GenerateEmbeddedDemoJwtInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type GenerateMonitoringSigningSecretInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
 };
@@ -1654,8 +1840,12 @@ export type ImportWorkflowInput = {
 export type InitializeInstanceConfigurationInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The Connections to use when initializing the Instance configuration. Connections managed by the Organization are supplied automatically and cannot be overridden. */
+  connections?: InputMaybe<Array<InputMaybe<ServerFunctionConnectionInput>>>;
   /** The ID of the Instance to mutate. */
   id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The Integration that has been deployed for the Instance. */
+  integrationId?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 /** Represents a specific value of a CredentialField. */
@@ -1752,10 +1942,14 @@ export enum InputFieldType {
   Dynamicobject = "DYNAMICOBJECT",
   /** dynamicObjectSelection */
   Dynamicobjectselection = "DYNAMICOBJECTSELECTION",
+  /** float */
+  Float = "FLOAT",
   /** flow */
   Flow = "FLOW",
   /** jsonForm */
   Jsonform = "JSONFORM",
+  /** number */
+  Number = "NUMBER",
   /** objectFieldMap */
   Objectfieldmap = "OBJECTFIELDMAP",
   /** objectSelection */
@@ -1773,6 +1967,13 @@ export enum InputFieldType {
   /** timestamp */
   Timestamp = "TIMESTAMP",
 }
+
+export type InputFlowSchedule = {
+  /** The schedule for executing the Flow: a cron expression, 'none' to disable scheduled executions, or 'once' to execute once. */
+  expression: Scalars["String"]["input"];
+  /** The time zone used to evaluate the schedule, such as America/Phoenix. Defaults to UTC. */
+  timezone?: InputMaybe<Scalars["String"]["input"]>;
+};
 
 export type InputInstanceConfigVariable = {
   customerConfigVariableId?: InputMaybe<Scalars["ID"]["input"]>;
@@ -1793,6 +1994,8 @@ export type InputInstanceConfigVariable = {
 export type InputInstanceFlowConfig = {
   apiKeys?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
   flowId: Scalars["ID"]["input"];
+  /** The execution schedule for a Flow that allows scheduling during Instance configuration. Omit to keep the current schedule. */
+  schedule?: InputMaybe<InputFlowSchedule>;
   /** Content type of the payload for testing this IntegrationFlow associated with the Instance. */
   testContentType?: InputMaybe<Scalars["String"]["input"]>;
   /** Headers of the request for testing this IntegrationFlow associated with the Instance. */
@@ -2113,6 +2316,8 @@ export enum IntegrationVariantType {
 export type InvokeServerFunctionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The Connections to use when invoking the Server Function. Connections managed by the Organization are supplied automatically and cannot be overridden. */
+  connections?: InputMaybe<Array<InputMaybe<ServerFunctionConnectionInput>>>;
   /** The ID of the Instance to mutate. */
   id?: InputMaybe<Scalars["ID"]["input"]>;
   /** The JSON inputs for the Server Function. */
@@ -2161,6 +2366,7 @@ export type LogSeverityLevelInput = {
 };
 
 export enum LogType {
+  ConfigurationInit = "CONFIGURATION_INIT",
   Connection = "CONNECTION",
   DataSource = "DATA_SOURCE",
   Execution = "EXECUTION",
@@ -2189,6 +2395,72 @@ export enum MetricsInterval {
   Daily = "DAILY",
   Hourly = "HOURLY",
 }
+
+export type MonitoringDestinationConfigInput = { webhook: MonitoringWebhookConfigInput };
+
+/** Allows specifying which field and direction to order by. */
+export type MonitoringDestinationOrder = {
+  /** The direction to order by. */
+  direction: OrderDirection;
+  /** The field to order by. */
+  field: MonitoringDestinationOrderField;
+};
+
+/** Represents the fields by which collections of the related type may be ordered. */
+export enum MonitoringDestinationOrderField {
+  CreatedAt = "CREATED_AT",
+  Name = "NAME",
+  UpdatedAt = "UPDATED_AT",
+}
+
+export type MonitoringEventTypeInput = {
+  entity: Scalars["String"]["input"];
+  eventType: Scalars["String"]["input"];
+  /** Optional template for the event payload. */
+  payloadTemplate?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export enum MonitoringScopeEffect {
+  Exclude = "EXCLUDE",
+  Include = "INCLUDE",
+}
+
+export type MonitoringScopeInput = {
+  effect: MonitoringScopeEffect;
+  targetId: Scalars["ID"]["input"];
+  targetType: MonitoringScopeTargetType;
+};
+
+export enum MonitoringScopeTargetType {
+  Customer = "CUSTOMER",
+  Instance = "INSTANCE",
+  Integration = "INTEGRATION",
+}
+
+/** Allows specifying which field and direction to order by. */
+export type MonitoringSubscriptionOrder = {
+  /** The direction to order by. */
+  direction: OrderDirection;
+  /** The field to order by. */
+  field: MonitoringSubscriptionOrderField;
+};
+
+/** Represents the fields by which collections of the related type may be ordered. */
+export enum MonitoringSubscriptionOrderField {
+  CreatedAt = "CREATED_AT",
+  Name = "NAME",
+  UpdatedAt = "UPDATED_AT",
+}
+
+export enum MonitoringSubscriptionWarningCode {
+  EmptyDestinationGroup = "EMPTY_DESTINATION_GROUP",
+}
+
+export type MonitoringWebhookConfigInput = {
+  headers?: InputMaybe<Scalars["JSONString"]["input"]>;
+  secret?: InputMaybe<Scalars["String"]["input"]>;
+  url?: InputMaybe<Scalars["String"]["input"]>;
+};
 
 export type OAuthRedirectConfigInput = {
   oAuthFailureRedirectUri?: InputMaybe<Scalars["String"]["input"]>;
@@ -2316,6 +2588,10 @@ export type PublishComponentInput = {
 };
 
 export type PublishIntegrationInput = {
+  /** Preserve the hosted instance configuration version unless initialization is needed. Publishing fails if instance configuration changes require reconfiguration. */
+  allowInstanceUpdateWithoutReconfiguration?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Preserve the hosted user configuration version unless initialization is needed. Publishing fails if user configuration changes require reconfiguration. */
+  allowUserUpdateWithoutReconfiguration?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Attributes to set on the published version. */
   attributes?: InputMaybe<Scalars["String"]["input"]>;
   /** A unique identifier for the client performing the mutation. */
@@ -2342,6 +2618,29 @@ export type RemoveFifoQueueItemsInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
   /** Number of items to remove from front of queue (1-100) */
   itemCount?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
+export type RemoveMonitoringDestinationGroupMembersInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  memberIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+};
+
+export type RemoveMonitoringDestinationSubscriptionsInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  subscriptionIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+};
+
+export type ReplayExecutionBatchInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the ExecutionBatch to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type ReplayExecutionInput = {
@@ -2394,6 +2693,8 @@ export enum RequiredConfigVariableDataType {
   Credential = "CREDENTIAL",
   /** Date */
   Date = "DATE",
+  /** Fieldmapping */
+  Fieldmapping = "FIELDMAPPING",
   /** Jsonform */
   Jsonform = "JSONFORM",
   /** Number */
@@ -2547,8 +2848,17 @@ export enum ScopedConfigVariableVariableScope {
   User = "USER",
 }
 
+export type ServerFunctionConnectionInput = {
+  /** The ID of the Config Variable that supplies the Connection. */
+  id: Scalars["ID"]["input"];
+  /** The key of the Required Config Variable associated with the Connection. */
+  key: Scalars["String"]["input"];
+};
+
 /** Represents a collection of data that defines a Component Server Function. */
 export type ServerFunctionDefinitionInput = {
+  /** The keys of the connection Config Variables required by the Server Function. */
+  connections?: InputMaybe<Array<Scalars["String"]["input"]>>;
   /** Specifies how the Server Function is displayed. */
   display: ActionDisplayDefinition;
   /** The JSON Schema describing the Server Function inputs. */
@@ -2638,6 +2948,13 @@ export type TestIntegrationFlowInput = {
   payload?: InputMaybe<Scalars["String"]["input"]>;
   /** The result of the test case. */
   result?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type TestMonitoringDestinationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type TestWebhookEndpointInput = {
@@ -3154,6 +3471,35 @@ export type UpdateIntegrationVersionAvailabilityInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
+export type UpdateMonitoringDestinationInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** The type-specific settings of the Destination. A webhook endpoint has a url, optional headers, and an optional signing secret. */
+  config?: InputMaybe<MonitoringDestinationConfigInput>;
+  /** The ID of the MonitoringDestination to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Name of the Destination. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+export type UpdateMonitoringSubscriptionInput = {
+  /** Whether this Subscription is currently delivering events. */
+  active?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  /** Additional notes about this Subscription. */
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  destinationIds?: InputMaybe<Array<InputMaybe<Scalars["ID"]["input"]>>>;
+  /** The Subscription to which this event type belongs. */
+  eventTypes?: InputMaybe<Array<InputMaybe<MonitoringEventTypeInput>>>;
+  /** The ID of the MonitoringSubscription to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Name of the Subscription. */
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  /** An empty list matches subscribed event types across the organization. Omit on update to keep the existing scopes. */
+  scopes?: InputMaybe<Array<InputMaybe<MonitoringScopeInput>>>;
+};
+
 export type UpdateOAuth2ConnectionInput = {
   /** The OAuth2 access token to use for the Connection. */
   accessToken?: InputMaybe<Scalars["String"]["input"]>;
@@ -3265,6 +3611,8 @@ export type UpdateThemeInput = {
   id?: InputMaybe<Scalars["ID"]["input"]>;
   /** A list of inputs that describe the properties used in the theme. */
   properties?: InputMaybe<Array<InputMaybe<ThemePropertyInput>>>;
+  /** Replace only these Theme variants and keep the others. When omitted, the whole Theme is replaced. */
+  variants?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
 };
 
 export type UpdateUserInput = {
@@ -3287,6 +3635,14 @@ export type UpdateUserInput = {
   phone?: InputMaybe<Scalars["String"]["input"]>;
   /** The role to associate with the User. */
   role?: InputMaybe<Scalars["ID"]["input"]>;
+};
+
+export type UpdateUserLevelConfigInput = {
+  /** A unique identifier for the client performing the mutation. */
+  clientMutationId?: InputMaybe<Scalars["String"]["input"]>;
+  configuration?: InputMaybe<Scalars["String"]["input"]>;
+  /** The ID of the UserLevelConfig to mutate. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
 };
 
 export type UpdateUserLevelOAuth2ConnectionInput = {

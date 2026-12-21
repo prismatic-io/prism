@@ -1,0 +1,11 @@
+mutation createMonitoringDestination($name: String!, $config: MonitoringDestinationConfigInput!) {
+  createMonitoringDestination(input: { name: $name, config: $config }) {
+    monitoringDestination {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}
