@@ -1,10 +1,6 @@
 import { z } from "incur";
 
-export const nonBlank = z.string().regex(/\S/, "Must not be blank");
-export const pageInfoSchema = z.object({
-  hasNextPage: z.boolean(),
-  endCursor: z.string().nullable(),
-});
+export { nonBlank, pageInfoSchema } from "../../utils/validation.js";
 
 // Column selection makes fields optional; values retain their native nullability.
 export const customerRowSchema = z

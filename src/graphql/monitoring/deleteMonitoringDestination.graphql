@@ -1,0 +1,11 @@
+mutation deleteMonitoringDestination($id: ID!) {
+  deleteMonitoringDestination(input: { id: $id }) {
+    monitoringDestination {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}

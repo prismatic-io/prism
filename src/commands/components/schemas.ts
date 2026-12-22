@@ -54,10 +54,7 @@ export const toSelector = (
   flags: { public?: boolean; private?: boolean; version?: number },
 ): ComponentSelector => ({ key, public: resolveVisibility(flags), version: flags.version });
 
-export const pageInfoSchema = z.object({
-  hasNextPage: z.boolean(),
-  endCursor: z.string().nullable(),
-});
+export { pageInfoSchema } from "../../utils/validation.js";
 
 export const componentRefSchema = z.object({
   id: z.string(),

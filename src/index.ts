@@ -91,6 +91,10 @@ import LogsSeveritiesListCommand from "./commands/logs/severities/list.js";
 import MeCommand from "./commands/me/index.js";
 import MeTokenRevokeCommand from "./commands/me/token/revoke.js";
 import MeTokenCommand from "./commands/me/token.js";
+import MonitoringDestinationsCreateCommand from "./commands/monitoring/destinations/create.js";
+import MonitoringDestinationsDeleteCommand from "./commands/monitoring/destinations/delete.js";
+import MonitoringDestinationsGetCommand from "./commands/monitoring/destinations/get.js";
+import MonitoringDestinationsUpdateCommand from "./commands/monitoring/destinations/update.js";
 import OnPremResourcesDeleteCommand from "./commands/on-prem-resources/delete.js";
 import OnPremResourcesListCommand from "./commands/on-prem-resources/list.js";
 import OnPremResourcesRegistrationCommand from "./commands/on-prem-resources/registration-jwt.js";
@@ -228,6 +232,22 @@ export const Commands = {
   "on-prem-resources:registration-jwt": prepareCommand(OnPremResourcesRegistrationCommand, {
     mutates: true,
     humanOutput: (data) => data.token,
+  }),
+  "monitoring:destinations:create": prepareCommand(MonitoringDestinationsCreateCommand, {
+    mutates: true,
+    humanOutput: (data) =>
+      data.secret ? `${data.destinationId}\n${data.secret}` : data.destinationId,
+  }),
+  "monitoring:destinations:delete": prepareCommand(MonitoringDestinationsDeleteCommand, {
+    mutates: true,
+    humanOutput: () => undefined,
+  }),
+  "monitoring:destinations:get": prepareCommand(MonitoringDestinationsGetCommand, {
+    humanOutput: () => undefined,
+  }),
+  "monitoring:destinations:update": prepareCommand(MonitoringDestinationsUpdateCommand, {
+    mutates: true,
+    humanOutput: (data) => data.destinationId,
   }),
   "organization:update": prepareCommand(OrganizationUpdateCommand, {
     mutates: true,

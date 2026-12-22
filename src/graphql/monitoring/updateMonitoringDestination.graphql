@@ -1,0 +1,15 @@
+mutation updateMonitoringDestination(
+  $id: ID!
+  $name: String
+  $config: MonitoringDestinationConfigInput
+) {
+  updateMonitoringDestination(input: { id: $id, name: $name, config: $config }) {
+    monitoringDestination {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}

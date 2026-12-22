@@ -1,0 +1,21 @@
+query getMonitoringDestination($id: ID!) {
+  monitoringDestination(id: $id) {
+    id
+    name
+    type
+    config {
+      url
+      headers
+      secret
+      redacted
+    }
+    members {
+      id
+      name
+    }
+    groups {
+      id
+      name
+    }
+  }
+}
