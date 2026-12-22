@@ -94,6 +94,7 @@ import MeTokenCommand from "./commands/me/token.js";
 import MonitoringDestinationsCreateCommand from "./commands/monitoring/destinations/create.js";
 import MonitoringDestinationsDeleteCommand from "./commands/monitoring/destinations/delete.js";
 import MonitoringDestinationsGetCommand from "./commands/monitoring/destinations/get.js";
+import MonitoringDestinationsListCommand from "./commands/monitoring/destinations/list.js";
 import MonitoringDestinationsRotateSecretCommand from "./commands/monitoring/destinations/rotate-secret.js";
 import MonitoringDestinationsUpdateCommand from "./commands/monitoring/destinations/update.js";
 import OnPremResourcesDeleteCommand from "./commands/on-prem-resources/delete.js";
@@ -246,6 +247,7 @@ export const Commands = {
   "monitoring:destinations:get": prepareCommand(MonitoringDestinationsGetCommand, {
     humanOutput: () => undefined,
   }),
+  "monitoring:destinations:list": prepareCommand(MonitoringDestinationsListCommand, {}),
   "monitoring:destinations:rotate-secret": prepareCommand(
     MonitoringDestinationsRotateSecretCommand,
     { mutates: true, humanOutput: (data) => data.secret },
