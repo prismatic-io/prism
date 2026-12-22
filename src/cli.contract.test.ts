@@ -120,6 +120,7 @@ const additiveCommandIds = new Set([
   "monitoring:destinations:create",
   "monitoring:destinations:delete",
   "monitoring:destinations:get",
+  "monitoring:destinations:rotate-secret",
   "monitoring:destinations:update",
   "organization:theme:get",
   "organization:theme:color:set",
