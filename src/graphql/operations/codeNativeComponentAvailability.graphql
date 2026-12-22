@@ -1,0 +1,3 @@
+query codeNativeComponentAvailability($componentId: ID!) {
+  codeNativeComponentAvailable(componentId: $componentId)
+}

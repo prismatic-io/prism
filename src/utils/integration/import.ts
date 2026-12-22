@@ -14,7 +14,7 @@ import { uploadAvatar } from "../../utils/avatar.js";
 import {
   DEFAULT_WAIT_TIMEOUT_SECONDS,
   type WaitOptions,
-  waitForComponentVersion,
+  waitForCodeNativeComponent,
 } from "../availability.js";
 import {
   auditComponentDependencies,
@@ -238,7 +238,7 @@ export const importCodeNativeIntegration = async (
       // The definition references the component by key, so the uploaded package must finish
       // processing before import; otherwise the import fails with "invalid Component key".
       const timeoutSeconds = waitOptions?.timeoutSeconds ?? DEFAULT_WAIT_TIMEOUT_SECONDS;
-      if (!(await waitForComponentVersion(componentId, { ...waitOptions, timeoutSeconds }))) {
+      if (!(await waitForCodeNativeComponent(componentId, { ...waitOptions, timeoutSeconds }))) {
         stopAction("timed out");
         throw new CommandFailedError({
           message: `The Code Native Integration package was still processing after ${timeoutSeconds} seconds, so the definition was not imported. Pass a larger --wait-timeout to wait longer.`,

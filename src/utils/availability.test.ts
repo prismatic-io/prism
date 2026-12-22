@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  isCodeNativeComponentAvailable,
   isComponentVersionAvailable,
   isIntegrationImportAvailable,
   isIntegrationVersionAvailable,
   pollUntil,
   resolveWaitOptions,
+  waitForCodeNativeComponent,
   waitForComponentVersion,
   waitForIntegrationVersion,
   waitOptions,
@@ -107,6 +109,37 @@ describe("component version availability", () => {
       .mockResolvedValueOnce({ component: { id: "comp_1", versionIsAvailable: true } });
 
     await expect(waitForComponentVersion("comp_1", fast)).resolves.toBe(true);
+    expect(mockGqlRequest).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("code native component availability", () => {
+  afterEach(() => {
+    mockGqlRequest.mockReset();
+  });
+
+  it("asks about the component by ID", async () => {
+    mockGqlRequest.mockResolvedValue({ codeNativeComponentAvailable: true });
+
+    await expect(isCodeNativeComponentAvailable("comp_1")).resolves.toBe(true);
+    expect(mockGqlRequest.mock.calls[0][0].variables).toEqual({ componentId: "comp_1" });
+  });
+
+  it("fails at once when the component may not be polled", async () => {
+    mockGqlRequest.mockResolvedValue({ codeNativeComponentAvailable: null });
+
+    await expect(waitForCodeNativeComponent("comp_1", fast)).rejects.toThrow(
+      "could not check the component",
+    );
+    expect(mockGqlRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("polls until the component is available", async () => {
+    mockGqlRequest
+      .mockResolvedValueOnce({ codeNativeComponentAvailable: false })
+      .mockResolvedValueOnce({ codeNativeComponentAvailable: true });
+
+    await expect(waitForCodeNativeComponent("comp_1", fast)).resolves.toBe(true);
     expect(mockGqlRequest).toHaveBeenCalledTimes(2);
   });
 });

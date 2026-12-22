@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ComponentVersionAvailabilityDocument } from "../../graphql/operations/componentVersionAvailability.generated.js";
+import { CodeNativeComponentAvailabilityDocument } from "../../graphql/operations/codeNativeComponentAvailability.generated.js";
 import { ImportIntegrationDocument } from "../../graphql/operations/importIntegration.generated.js";
 import { IntegrationImportAvailabilityDocument } from "../../graphql/operations/integrationImportAvailability.generated.js";
 import { runCommand } from "../../test-command.js";
@@ -106,19 +106,13 @@ function emulateProcessing(readyAfterMs: number, integrationReadyAfterMs = 0) {
     events.push("upload");
   });
   state.gql.mockImplementation(async ({ document, variables }) => {
-    if (document === ComponentVersionAvailabilityDocument) {
-      expect(variables).toEqual({ id: "component-version-7" });
+    if (document === CodeNativeComponentAvailabilityDocument) {
+      expect(variables).toEqual({ componentId: "component-version-7" });
       expect(events[0]).toBe("upload");
       const available = Date.now() - uploadedAt >= readyAfterMs;
       events.push(available ? "available" : "processing");
       firstPoll();
-      // Unavailable component versions can be hidden by the API entirely.
-      return {
-        component:
-          available || events.length % 2 === 0
-            ? { id: variables.id, versionIsAvailable: available }
-            : null,
-      };
+      return { codeNativeComponentAvailable: available };
     }
     if (document === ImportIntegrationDocument) {
       expect(variables.definition).toContain("signature: a9993e364706816aba3e25717850c26c9cd0d89d");
