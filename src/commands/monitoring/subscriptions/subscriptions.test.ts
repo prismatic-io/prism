@@ -243,7 +243,7 @@ describe("monitoring subscriptions create", () => {
     );
   });
 
-  it("lets exclusion win when a target is both included and excluded", async () => {
+  it("sends a target that is both included and excluded, for the API to reject", async () => {
     useCreate();
     await runCommand(Create, [
       "--agent",
@@ -252,15 +252,13 @@ describe("monitoring subscriptions create", () => {
       "X",
       "--include",
       "customer:c1",
-      "--include",
-      "customer:c2",
       "--exclude",
       "customer:c1",
     ]);
     expect(variables.create).toMatchObject({
       input: {
         scopes: [
-          { effect: "INCLUDE", targetType: "CUSTOMER", targetId: "c2" },
+          { effect: "INCLUDE", targetType: "CUSTOMER", targetId: "c1" },
           { effect: "EXCLUDE", targetType: "CUSTOMER", targetId: "c1" },
         ],
       },

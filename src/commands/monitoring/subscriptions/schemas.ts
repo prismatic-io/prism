@@ -145,20 +145,11 @@ export const flagOverrides = ({
 }: SubscriptionFlags) => {
   if (active && inactive)
     throw new ValidationError({ message: "Use either --active or --inactive, not both" });
-  // The API rejects a target that appears twice, so exclusion wins here, before sending.
-  const excluded = (exclude ?? []).map((flag) =>
-    parseScopeFlag(MonitoringScopeEffect.Exclude, flag),
-  );
-  const targetKey = ({ targetType, targetId }: { targetType: string; targetId: string }) =>
-    `${targetType}:${targetId}`;
-  const excludedKeys = new Set(excluded.map(targetKey));
   const scopes =
     include || exclude
       ? [
-          ...(include ?? [])
-            .map((flag) => parseScopeFlag(MonitoringScopeEffect.Include, flag))
-            .filter((scope) => !excludedKeys.has(targetKey(scope))),
-          ...excluded,
+          ...(include ?? []).map((flag) => parseScopeFlag(MonitoringScopeEffect.Include, flag)),
+          ...(exclude ?? []).map((flag) => parseScopeFlag(MonitoringScopeEffect.Exclude, flag)),
         ]
       : undefined;
   return withoutNullish({
@@ -189,7 +180,7 @@ export const subscriptionFlags = () => ({
     .array(z.string())
     .optional()
     .describe(
-      "Never deliver events for this customer:<id> or instance:<id>. Exclusion wins over --include (repeatable)",
+      "Never deliver events for this customer:<id> or instance:<id>. Cannot also be passed to --include (repeatable)",
     ),
   event: z
     .array(z.string())
