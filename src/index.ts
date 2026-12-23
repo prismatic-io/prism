@@ -97,6 +97,8 @@ import MonitoringDestinationsGetCommand from "./commands/monitoring/destinations
 import MonitoringDestinationsListCommand from "./commands/monitoring/destinations/list.js";
 import MonitoringDestinationsRotateSecretCommand from "./commands/monitoring/destinations/rotate-secret.js";
 import MonitoringDestinationsUpdateCommand from "./commands/monitoring/destinations/update.js";
+import MonitoringEventTypesGetCommand from "./commands/monitoring/event-types/get.js";
+import MonitoringEventTypesListCommand from "./commands/monitoring/event-types/list.js";
 import MonitoringSubscriptionsCreateCommand from "./commands/monitoring/subscriptions/create.js";
 import MonitoringSubscriptionsDeleteCommand from "./commands/monitoring/subscriptions/delete.js";
 import MonitoringSubscriptionsGetCommand from "./commands/monitoring/subscriptions/get.js";
@@ -277,6 +279,10 @@ export const Commands = {
     mutates: true,
     humanOutput: (data) => data.subscriptionId,
   }),
+  "monitoring:event-types:get": prepareCommand(MonitoringEventTypesGetCommand, {
+    humanOutput: () => undefined,
+  }),
+  "monitoring:event-types:list": prepareCommand(MonitoringEventTypesListCommand, {}),
   "organization:update": prepareCommand(OrganizationUpdateCommand, {
     mutates: true,
     humanOutput: (data) => data.organizationId,
