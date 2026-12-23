@@ -1,0 +1,37 @@
+query listMonitoringDeliveryEvents(
+  $first: Int
+  $after: String
+  $since: DateTime!
+  $until: DateTime!
+  $filterGroups: [EventFilterGroup!]
+  $orderBy: EventOrder
+) {
+  events(
+    first: $first
+    after: $after
+    typeIn: [WEBHOOK_DELIVERY]
+    timestampGte: $since
+    timestampLte: $until
+    filterGroups: $filterGroups
+    orderBy: $orderBy
+  ) {
+    nodes {
+      __typename
+      id
+      timestamp
+      ... on WebhookDeliveryEvent {
+        eventType
+        destinationId
+        subscriptionId
+        succeeded
+        statusCode
+        failureReason
+        attemptCount
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

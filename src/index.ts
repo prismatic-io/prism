@@ -93,6 +93,7 @@ import MeTokenRevokeCommand from "./commands/me/token/revoke.js";
 import MeTokenCommand from "./commands/me/token.js";
 import MonitoringDestinationsCreateCommand from "./commands/monitoring/destinations/create.js";
 import MonitoringDestinationsDeleteCommand from "./commands/monitoring/destinations/delete.js";
+import MonitoringDestinationsDeliveriesCommand from "./commands/monitoring/destinations/deliveries.js";
 import MonitoringDestinationsGetCommand from "./commands/monitoring/destinations/get.js";
 import MonitoringDestinationsListCommand from "./commands/monitoring/destinations/list.js";
 import MonitoringDestinationsRotateSecretCommand from "./commands/monitoring/destinations/rotate-secret.js";
@@ -101,6 +102,7 @@ import MonitoringEventTypesGetCommand from "./commands/monitoring/event-types/ge
 import MonitoringEventTypesListCommand from "./commands/monitoring/event-types/list.js";
 import MonitoringSubscriptionsCreateCommand from "./commands/monitoring/subscriptions/create.js";
 import MonitoringSubscriptionsDeleteCommand from "./commands/monitoring/subscriptions/delete.js";
+import MonitoringSubscriptionsDeliveriesCommand from "./commands/monitoring/subscriptions/deliveries.js";
 import MonitoringSubscriptionsGetCommand from "./commands/monitoring/subscriptions/get.js";
 import MonitoringSubscriptionsListCommand from "./commands/monitoring/subscriptions/list.js";
 import MonitoringSubscriptionsUpdateCommand from "./commands/monitoring/subscriptions/update.js";
@@ -283,6 +285,12 @@ export const Commands = {
     humanOutput: () => undefined,
   }),
   "monitoring:event-types:list": prepareCommand(MonitoringEventTypesListCommand, {}),
+  "monitoring:destinations:deliveries": prepareCommand(MonitoringDestinationsDeliveriesCommand, {
+    humanOutput: () => undefined,
+  }),
+  "monitoring:subscriptions:deliveries": prepareCommand(MonitoringSubscriptionsDeliveriesCommand, {
+    humanOutput: () => undefined,
+  }),
   "organization:update": prepareCommand(OrganizationUpdateCommand, {
     mutates: true,
     humanOutput: (data) => data.organizationId,
