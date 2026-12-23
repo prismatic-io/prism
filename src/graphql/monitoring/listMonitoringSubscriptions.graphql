@@ -1,0 +1,32 @@
+query listMonitoringSubscriptions($after: String, $first: Int, $search: String, $destination: ID) {
+  monitoringSubscriptions(
+    after: $after
+    first: $first
+    name_Icontains: $search
+    destinationId: $destination
+  ) {
+    nodes {
+      id
+      name
+      description
+      active
+      scopes {
+        effect
+        targetType
+        targetName
+      }
+      eventTypes {
+        entity
+        eventType
+      }
+      destinations {
+        id
+        name
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}

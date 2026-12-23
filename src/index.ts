@@ -97,6 +97,11 @@ import MonitoringDestinationsGetCommand from "./commands/monitoring/destinations
 import MonitoringDestinationsListCommand from "./commands/monitoring/destinations/list.js";
 import MonitoringDestinationsRotateSecretCommand from "./commands/monitoring/destinations/rotate-secret.js";
 import MonitoringDestinationsUpdateCommand from "./commands/monitoring/destinations/update.js";
+import MonitoringSubscriptionsCreateCommand from "./commands/monitoring/subscriptions/create.js";
+import MonitoringSubscriptionsDeleteCommand from "./commands/monitoring/subscriptions/delete.js";
+import MonitoringSubscriptionsGetCommand from "./commands/monitoring/subscriptions/get.js";
+import MonitoringSubscriptionsListCommand from "./commands/monitoring/subscriptions/list.js";
+import MonitoringSubscriptionsUpdateCommand from "./commands/monitoring/subscriptions/update.js";
 import OnPremResourcesDeleteCommand from "./commands/on-prem-resources/delete.js";
 import OnPremResourcesListCommand from "./commands/on-prem-resources/list.js";
 import OnPremResourcesRegistrationCommand from "./commands/on-prem-resources/registration-jwt.js";
@@ -255,6 +260,22 @@ export const Commands = {
   "monitoring:destinations:update": prepareCommand(MonitoringDestinationsUpdateCommand, {
     mutates: true,
     humanOutput: (data) => data.destinationId,
+  }),
+  "monitoring:subscriptions:create": prepareCommand(MonitoringSubscriptionsCreateCommand, {
+    mutates: true,
+    humanOutput: (data) => data.subscriptionId,
+  }),
+  "monitoring:subscriptions:delete": prepareCommand(MonitoringSubscriptionsDeleteCommand, {
+    mutates: true,
+    humanOutput: () => undefined,
+  }),
+  "monitoring:subscriptions:get": prepareCommand(MonitoringSubscriptionsGetCommand, {
+    humanOutput: () => undefined,
+  }),
+  "monitoring:subscriptions:list": prepareCommand(MonitoringSubscriptionsListCommand, {}),
+  "monitoring:subscriptions:update": prepareCommand(MonitoringSubscriptionsUpdateCommand, {
+    mutates: true,
+    humanOutput: (data) => data.subscriptionId,
   }),
   "organization:update": prepareCommand(OrganizationUpdateCommand, {
     mutates: true,

@@ -1,0 +1,27 @@
+query getMonitoringSubscription($id: ID!) {
+  monitoringSubscription(id: $id) {
+    id
+    name
+    description
+    active
+    scopes {
+      effect
+      targetType
+      targetId
+      targetName
+    }
+    eventTypes {
+      entity
+      eventType
+      payloadTemplate
+    }
+    destinations {
+      id
+      name
+    }
+    warnings {
+      code
+      message
+    }
+  }
+}

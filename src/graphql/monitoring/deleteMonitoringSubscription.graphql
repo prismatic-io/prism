@@ -1,0 +1,11 @@
+mutation deleteMonitoringSubscription($id: ID!) {
+  deleteMonitoringSubscription(input: { id: $id }) {
+    monitoringSubscription {
+      id
+    }
+    errors {
+      field
+      messages
+    }
+  }
+}
