@@ -195,10 +195,10 @@ describe("component generation tests", () => {
             "## What is Prismatic?",
             "## Who uses Prismatic?",
             "## What kind of integrations can you build using Prismatic?",
-            "## License",
           ]) {
-            expect(readme).toContain(heading);
+            expect(readme).not.toContain(heading);
           }
+          expect(readme).toContain("## License");
           expect(readme).toContain("This package is Apache-2.0 licensed.");
           expect(readme).not.toContain("scaffolded by `prism components:init`");
         } finally {
