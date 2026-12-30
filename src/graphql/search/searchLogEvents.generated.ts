@@ -2,8 +2,7 @@
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> =
-  | T
-  | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
+  T | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
 
 import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
 import type * as Types from "../schema.generated.js";
@@ -38,25 +37,13 @@ export type EventOrderField =
   | "TIMESTAMP";
 
 export type FilterOperator =
-  | "CONTAINS"
-  | "EQ"
-  | "GTE"
-  | "IN"
-  | "IS_NULL"
-  | "LTE"
-  | "NOT_EQ"
-  | "STARTS_WITH";
+  "CONTAINS" | "EQ" | "GTE" | "IN" | "IS_NULL" | "LTE" | "NOT_EQ" | "STARTS_WITH";
 
 /** Indicates the severity level of a log message. */
 export type LogSeverityLevel = "DEBUG" | "ERROR" | "FATAL" | "INFO" | "METRIC" | "TRACE" | "WARN";
 
 export type LogType =
-  | "CONNECTION"
-  | "DATA_SOURCE"
-  | "EXECUTION"
-  | "MANAGEMENT"
-  | "RATE_LIMIT"
-  | "SERVER_FUNCTION";
+  "CONNECTION" | "DATA_SOURCE" | "EXECUTION" | "MANAGEMENT" | "RATE_LIMIT" | "SERVER_FUNCTION";
 
 export type LogicalOperator = "AND" | "OR";
 

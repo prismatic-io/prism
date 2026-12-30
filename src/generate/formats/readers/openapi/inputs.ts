@@ -51,9 +51,13 @@ const toInputType: {
   },
 };
 
-const getDefaultValueForType = (
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject,
-): unknown => {
+type Schema = Exclude<OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject, boolean>;
+
+const isSchema = (
+  value: Schema | boolean | OpenAPIV3.ReferenceObject | undefined,
+): value is Schema => typeof value === "object" && !("$ref" in value);
+
+const getDefaultValueForType = (schema: Schema): unknown => {
   if (schema.example !== undefined) return schema.example;
   if (schema.default !== undefined) return schema.default;
 
@@ -74,9 +78,7 @@ const getDefaultValueForType = (
   }
 };
 
-const generateObjectTemplate = (
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject,
-): Record<string, unknown> | undefined => {
+const generateObjectTemplate = (schema: Schema): Record<string, unknown> | undefined => {
   if (schema.example !== undefined) return schema.example;
 
   const properties = schema.properties ?? {};
@@ -84,22 +86,22 @@ const generateObjectTemplate = (
 
   const template: Record<string, unknown> = {};
   for (const [key, prop] of Object.entries(properties)) {
-    if ("$ref" in prop) continue;
+    if (!isSchema(prop)) continue;
     template[key] = getDefaultValueForType(prop);
   }
   return template;
 };
 
-const getInputModel = (
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject,
-): InputFieldChoice[] | undefined => {
+const getInputModel = (schema: Schema): InputFieldChoice[] | undefined => {
   if (schema?.type === "boolean") {
     // No point generating model values for boolean
     return undefined;
   }
 
   const schemaItems =
-    "items" in schema && schema.items && "enum" in schema.items ? schema.items.enum : undefined;
+    "items" in schema && typeof schema.items === "object" && "enum" in schema.items
+      ? schema.items.enum
+      : undefined;
   if (schema?.enum || schemaItems) {
     return (schema?.enum || schemaItems || []).map<InputFieldChoice>((v) => ({
       label: startCase(v),
@@ -108,8 +110,9 @@ const getInputModel = (
   }
 
   // Some schemas unnecessarily nest inside of an allOf so try to handle those.
-  if (schema?.allOf?.[0] && !("$ref" in schema?.allOf?.[0])) {
-    return (schema?.allOf?.[0]?.enum ?? []).map<InputFieldChoice>((v) => ({
+  const first = schema.allOf?.[0];
+  if (isSchema(first)) {
+    return (first.enum ?? []).map<InputFieldChoice>((v) => ({
       label: startCase(v),
       value: v,
     }));
@@ -147,29 +150,24 @@ const buildInput = (parameter: OpenAPI.Parameter, seenKeys: Set<string>): Input 
     comments: parameter.description,
     default: parameter.schema?.default,
     example: parameter.schema?.example,
-    model: getInputModel(parameter.schema),
+    model: isSchema(parameter.schema) ? getInputModel(parameter.schema) : undefined,
     clean,
   });
   return input;
 };
 
-const getProperties = (
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject,
-): Record<string, OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject> => {
-  return merge(
-    {},
-    schema.properties ?? {},
-    ...(schema.allOf ?? []).map((v) => getProperties(v as OpenAPIV3.SchemaObject)),
-  ) as Record<string, OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject>;
+const getProperties = (schema: Schema): Record<string, Schema> => {
+  const properties: Record<string, Schema> = {};
+  for (const [name, prop] of Object.entries(schema.properties ?? {})) {
+    if (isSchema(prop)) properties[name] = prop;
+  }
+  return merge(properties, ...(schema.allOf ?? []).filter(isSchema).map(getProperties));
 };
 
-const buildBodyInputs = (
-  schema: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject,
-  seenKeys: Set<string>,
-): Input[] => {
-  const requiredIn = (value: OpenAPIV3.SchemaObject | OpenAPIV3_1.SchemaObject): string[] => [
+const buildBodyInputs = (schema: Schema, seenKeys: Set<string>): Input[] => {
+  const requiredIn = (value: Schema): string[] => [
     ...(value.required ?? []),
-    ...(value.allOf ?? []).flatMap((part) => ("$ref" in part ? [] : requiredIn(part))),
+    ...(value.allOf ?? []).filter(isSchema).flatMap(requiredIn),
   ];
   const requiredKeys = new Set(requiredIn(schema));
   const properties = getProperties(schema);
@@ -274,11 +272,11 @@ export const getInputs = (
     .map((p) => buildInput(p, seenKeys));
 
   const requestBodySchema = operation.requestBody?.content?.["application/json"]?.schema;
-  if (typeof requestBodySchema !== "undefined" && "$ref" in requestBodySchema) {
+  if (typeof requestBodySchema === "object" && "$ref" in requestBodySchema) {
     throw new Error("All refs should be resolved before computing Inputs.");
   }
   const bodyInputs =
-    requestBodySchema === undefined ? [] : buildBodyInputs(requestBodySchema, seenKeys);
+    typeof requestBodySchema !== "object" ? [] : buildBodyInputs(requestBodySchema, seenKeys);
 
   return {
     headerInputs,
@@ -291,7 +289,7 @@ export const getInputs = (
 
 const formatArrayInput = (schema: OpenAPIV3.ArraySchemaObject | OpenAPIV3_1.ArraySchemaObject) => {
   const { items } = schema;
-  if ("type" in items) {
+  if (typeof items === "object" && "type" in items) {
     if (items.type === "object") {
       // TODO: Inputs that are arrays of objects with validations on the object are not in scope
       // at this time. This approach provides bare bones support.

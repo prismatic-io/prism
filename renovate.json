@@ -3,6 +3,7 @@
   "extends": ["config:recommended"],
   "enabledManagers": ["bun", "github-actions"],
   "timezone": "America/Phoenix",
+  "mode": "full",
   "automerge": false,
   "lockFileMaintenance": {
     "enabled": true,
@@ -30,11 +31,6 @@
       "description": "tinyexec 1.4.0 double-escapes arguments to plain Windows batch files.",
       "matchPackageNames": ["tinyexec"],
       "allowedVersions": "!/^1\\.4\\.0$/"
-    },
-    {
-      "description": "Inquirer 14.2.5 pulls in prompts 8.8.0, which excludes Node 22.19.0.",
-      "matchPackageNames": ["inquirer"],
-      "allowedVersions": "!/^14\\.2\\.5$/"
     }
   ]
 }

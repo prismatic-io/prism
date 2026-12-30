@@ -14,7 +14,7 @@ Resource create/update/publish commands retain bare IDs, resource deletes retain
 
 Prism disables incur's built-in update notifier and writes its own update notices directly to stderr, keeping `me:token` stdout pipeable. Registry checks run at most once a day with a one-second timeout, with results cached under `$XDG_CACHE_HOME/prism/update.json` (or `~/.cache/prism/update.json`). Human output flags do not suppress stderr notices. Agent mode and MCP skip notification checks. Set `NO_UPDATE_NOTIFIER=1` or `npm_config_update_notifier=false` to disable notices and registry checks. Update checks never install packages.
 
-- **Node.js 22.19.0+** replaces Node 20 support.
+- Supported Node.js versions are **22.x from 22.22.2**, **24.x from 24.15.0**, and **26 or newer**.
 - `--confirm` on `components:publish`, `integrations:import`, and `me:token:revoke` is removed. Use global `--yes` to approve prompts; `--no-confirm` remains an alias for `--yes` only on `components:publish` and `integrations:import` in non-agent CLI invocations (including CI/CD). Agent mode requires `--yes`; MCP uses `context.yes`.
 - `integrations:flows:listen --no-prompt` is removed; use `--yes`. Its old conflicting `-n` alias belongs to `--flow-name`.
 - Without a terminal, commands refuse interactive confirmation; use `--yes`. Agent mode requires it for every marked mutation, including local writes.

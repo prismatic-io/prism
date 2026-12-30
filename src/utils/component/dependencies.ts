@@ -132,12 +132,7 @@ export const auditComponentDependencies = async (root: string): Promise<string[]
 };
 
 export type DependencyPublishStatus =
-  | "published"
-  | "unchanged"
-  | "public"
-  | "not-built"
-  | "timed-out"
-  | "failed";
+  "published" | "unchanged" | "public" | "not-built" | "timed-out" | "failed";
 
 export interface DependencyPublishResult extends ComponentDependency {
   key?: string;

@@ -5117,6 +5117,7 @@ import {
   sISOCurrencyCode,
   sLanguageName,
 } from "./inputs";
+
 export const capitalCityAsync = action({
   display: {
     label: "Capital City Async",
@@ -5771,6 +5772,7 @@ export default component({
 
 exports[`component generation tests > legacy - wsdl - countryinfoservice > should match scaffolding snapshots > countryinfoservice-legacy/src/inputs.ts 1`] = `
 "import { input } from "@prismatic-io/spectral";
+
 export const options = input({
   label: "Options",
   type: "data",
@@ -6202,6 +6204,7 @@ exports[`component generation tests > legacy - wsdl - numberconversion > should 
 import * as path from "path";
 import { createClientAsync } from "../numberconversion/index";
 import { dNum, options, ubiNum } from "./inputs";
+
 export const numberToDollarsAsync = action({
   display: {
     label: "Number To Dollars Async",
@@ -6303,6 +6306,7 @@ export default component({
 
 exports[`component generation tests > legacy - wsdl - numberconversion > should match scaffolding snapshots > numberconversion-legacy/src/inputs.ts 1`] = `
 "import { input } from "@prismatic-io/spectral";
+
 export const dNum = input({
   label: "DNum",
   type: "data",
@@ -12600,6 +12604,7 @@ import {
   sISOCurrencyCode,
   sLanguageName,
 } from "./inputs";
+
 export const capitalCityAsync = action({
   display: {
     label: "Capital City Async",
@@ -13254,6 +13259,7 @@ export default component({
 
 exports[`component generation tests > modern - wsdl - countryinfoservice > should match scaffolding snapshots > countryinfoservice-modern/src/inputs.ts 1`] = `
 "import { input } from "@prismatic-io/spectral";
+
 export const options = input({
   label: "Options",
   type: "data",
@@ -13926,6 +13932,7 @@ exports[`component generation tests > modern - wsdl - numberconversion > should 
 import * as path from "path";
 import { createClientAsync } from "../numberconversion/index";
 import { dNum, options, ubiNum } from "./inputs";
+
 export const numberToDollarsAsync = action({
   display: {
     label: "Number To Dollars Async",
@@ -14027,6 +14034,7 @@ export default component({
 
 exports[`component generation tests > modern - wsdl - numberconversion > should match scaffolding snapshots > numberconversion-modern/src/inputs.ts 1`] = `
 "import { input } from "@prismatic-io/spectral";
+
 export const dNum = input({
   label: "DNum",
   type: "data",

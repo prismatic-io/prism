@@ -68,8 +68,7 @@ export const spawnProcess = async (
 };
 
 export type ProcessEvent =
-  | { type: "stdout" | "stderr"; data: string }
-  | { type: "completed"; exitCode: 0 };
+  { type: "stdout" | "stderr"; data: string } | { type: "completed"; exitCode: 0 };
 
 /** Stream pipe chunks in arrival order with bounded buffering and diagnostics. */
 export async function* streamProcess(
