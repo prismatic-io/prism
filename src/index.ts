@@ -112,6 +112,9 @@ import ProfilesDeleteCommand from "./commands/profiles/delete.js";
 import ProfilesListCommand from "./commands/profiles/list.js";
 import ProfilesUseCommand from "./commands/profiles/use.js";
 import TranslationsListCommand from "./commands/translations/list.js";
+import UsageInstancesCommand from "./commands/usage/instances.js";
+import UsageSummaryCommand from "./commands/usage/summary.js";
+import UsageTimelineCommand from "./commands/usage/timeline.js";
 import WorkflowsExportCommand from "./commands/workflows/export.js";
 import WorkflowsImportCommand from "./commands/workflows/import.js";
 import { instanceEventText, integrationEventText } from "./human-output.js";
@@ -371,6 +374,9 @@ export const Commands = {
     mutates: true,
     humanOutput: (data) => data.userId,
   }),
+  "usage:instances": prepareCommand(UsageInstancesCommand, {}),
+  "usage:summary": prepareCommand(UsageSummaryCommand, {}),
+  "usage:timeline": prepareCommand(UsageTimelineCommand, {}),
   "workflows:export": prepareCommand(WorkflowsExportCommand, {
     humanOutput: (data) => data.definition,
   }),

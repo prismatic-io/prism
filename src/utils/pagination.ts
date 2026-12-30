@@ -60,6 +60,7 @@ export function nextPageCta(
   pageInfo: { hasNextPage: boolean; endCursor: string | null },
   agent: boolean,
   description: string,
+  options: Record<string, string | string[]> = {},
 ) {
   if (!agent || !pageInfo.hasNextPage || !pageInfo.endCursor) return undefined;
   return {
@@ -69,7 +70,7 @@ export function nextPageCta(
           command,
           description,
           ...(args ? { args } : {}),
-          options: nextPageOptions(flags, pageInfo.endCursor),
+          options: { ...options, ...nextPageOptions(flags, pageInfo.endCursor) },
         },
       ],
     },

@@ -133,6 +133,43 @@ describe("resource results", () => {
       ]);
     },
   );
+
+  it("repeats a list option once for each value in a CTA", async () => {
+    const command = applyCommandPolicy({
+      output: z.object({ count: z.number() }).extend(warningsOutput),
+      run(c) {
+        return c.ok(
+          { count: 1 },
+          {
+            cta: {
+              commands: [
+                {
+                  command: "usage instances",
+                  options: { customer: ["customer-1", "Ryan's Customer"], after: "cursor-1" },
+                },
+              ],
+            },
+          },
+        );
+      },
+    });
+    const writes: string[] = [];
+    await Cli.create("prism", {
+      globals: globalOptions,
+      env: environmentOptions,
+      vars: commandVars,
+    })
+      .use(commandMiddleware)
+      .command("test", command)
+      .serve(["test", "--json", "--full-output"], {
+        stdout: (value) => writes.push(value),
+        exit: () => {},
+      });
+    expect(JSON.parse(writes.join("")).meta.cta.commands[0].command).toBe(
+      "prism usage instances --customer customer-1 --customer 'Ryan'\\''s Customer' --after cursor-1",
+    );
+  });
+
   it.each([
     [
       CreateCustomer,

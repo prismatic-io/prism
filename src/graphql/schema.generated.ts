@@ -3370,6 +3370,13 @@ export type UserLevelConfigOrder = {
   field: UserLevelConfigOrderField;
 };
 
+export enum UsageInterval {
+  Daily = "DAILY",
+  Monthly = "MONTHLY",
+  Weekly = "WEEKLY",
+  Yearly = "YEARLY",
+}
+
 /** Represents the fields by which collections of the related type may be ordered. */
 export enum UserLevelConfigOrderField {
   CreatedAt = "CREATED_AT",

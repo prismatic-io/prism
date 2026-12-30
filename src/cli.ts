@@ -42,6 +42,7 @@ const topicDescriptions: Record<string, string> = {
   "organization:users": "Manage Organization Users",
   profiles: "Manage authentication profiles",
   translations: "Manage translations",
+  usage: "Show execution usage (compute, executions, steps) for your organization",
   workflows: "Manage embedded workflow builder workflows and templates",
 };
 

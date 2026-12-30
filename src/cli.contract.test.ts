@@ -117,6 +117,9 @@ const additiveCommandIds = new Set([
   "integrations:manifests:list",
   "integrations:manifests:remove",
   "logs:list",
+  "usage:instances",
+  "usage:summary",
+  "usage:timeline",
   "organization:theme:get",
   "organization:theme:color:set",
   "organization:theme:color:reset",
@@ -453,6 +456,7 @@ describe("command separators and agent mode", () => {
       "executions:steps",
       "integrations:flows:list",
       "logs:list",
+      "usage:instances",
     ];
 
     for (const id of paginatedCommands) {

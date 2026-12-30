@@ -1,0 +1,44 @@
+query usageSummary(
+  $timestampGte: DateTime!
+  $timestampLte: DateTime!
+  $customers: [ID!]
+  $integrations: [ID!]
+  $workflows: [ID!]
+  $instances: [ID!]
+  $instanceType: InstanceType
+  $filtered: Boolean!
+) {
+  usageMetrics(
+    timestampGte: $timestampGte
+    timestampLte: $timestampLte
+    customers: $customers
+    integrations: $integrations
+    workflows: $workflows
+    instances: $instances
+    instanceType: $instanceType
+  ) {
+    interval
+    timestampGte
+    timestampLte
+    totals {
+      executionCount
+      usageExecutionCount
+      failedExecutionCount
+      usageFailedExecutionCount
+      stepCount
+      usageStepCount
+      spendMbSecs
+      usageSpendMbSecs
+    }
+    unfilteredTotals @include(if: $filtered) {
+      executionCount
+      usageExecutionCount
+      failedExecutionCount
+      usageFailedExecutionCount
+      stepCount
+      usageStepCount
+      spendMbSecs
+      usageSpendMbSecs
+    }
+  }
+}

@@ -1,0 +1,51 @@
+query usageInstances(
+  $timestampGte: DateTime!
+  $timestampLte: DateTime!
+  $customers: [ID!]
+  $integrations: [ID!]
+  $workflows: [ID!]
+  $instances: [ID!]
+  $instanceType: InstanceType
+  $first: Int
+  $after: String
+) {
+  usageMetrics(
+    timestampGte: $timestampGte
+    timestampLte: $timestampLte
+    customers: $customers
+    integrations: $integrations
+    workflows: $workflows
+    instances: $instances
+    instanceType: $instanceType
+  ) {
+    byInstance(first: $first, after: $after) {
+      nodes {
+        instanceId
+        instanceName
+        instanceIsDeleted
+        customerId
+        customerName
+        customerIsDeleted
+        integrationId
+        integrationName
+        integrationIsDeleted
+        instanceType
+        shareOfSpend
+        measures {
+          executionCount
+          usageExecutionCount
+          failedExecutionCount
+          usageFailedExecutionCount
+          stepCount
+          usageStepCount
+          spendMbSecs
+          usageSpendMbSecs
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+}

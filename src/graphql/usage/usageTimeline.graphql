@@ -1,0 +1,33 @@
+query usageTimeline(
+  $timestampGte: DateTime!
+  $timestampLte: DateTime!
+  $customers: [ID!]
+  $integrations: [ID!]
+  $workflows: [ID!]
+  $instances: [ID!]
+  $instanceType: InstanceType
+) {
+  usageMetrics(
+    timestampGte: $timestampGte
+    timestampLte: $timestampLte
+    customers: $customers
+    integrations: $integrations
+    workflows: $workflows
+    instances: $instances
+    instanceType: $instanceType
+  ) {
+    intervals {
+      timestamp
+      measures {
+        executionCount
+        usageExecutionCount
+        failedExecutionCount
+        usageFailedExecutionCount
+        stepCount
+        usageStepCount
+        spendMbSecs
+        usageSpendMbSecs
+      }
+    }
+  }
+}
