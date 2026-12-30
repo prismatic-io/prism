@@ -2,15 +2,12 @@
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> =
-  | T
-  | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
+  T | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
 
 import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-node/core";
 import type * as Types from "../schema.generated.js";
 export type InstanceConfigState =
-  | "FULLY_CONFIGURED"
-  | "NEEDS_INSTANCE_CONFIGURATION"
-  | "NEEDS_USER_LEVEL_CONFIGURATION";
+  "FULLY_CONFIGURED" | "NEEDS_INSTANCE_CONFIGURATION" | "NEEDS_USER_LEVEL_CONFIGURATION";
 
 export type GetIntegrationSystemInstanceQueryVariables = Exact<{
   integrationId: string | number;

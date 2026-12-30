@@ -19,14 +19,7 @@ export type ColumnDef<T> = {
 export type ColumnsConfig<T> = Record<string, ColumnDef<T>>;
 
 export type TableFlagKey =
-  | "columns"
-  | "sort"
-  | "filter"
-  | "csv"
-  | "output"
-  | "extended"
-  | "no-header"
-  | "no-truncate";
+  "columns" | "sort" | "filter" | "csv" | "output" | "extended" | "no-header" | "no-truncate";
 
 export type TableFlags = {
   columns?: string;

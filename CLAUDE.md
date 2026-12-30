@@ -123,4 +123,4 @@ All commands inherit these base flags from `PrismaticBaseCommand`:
 
 ## Node Version
 
-Requires Node.js >= 22.19.0 (see `engines` in package.json).
+Requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (see `engines` in package.json).

@@ -176,10 +176,7 @@ export interface FieldMappingRule {
 }
 
 export type RequiredConfigVar =
-  | DefaultRequiredConfigVar
-  | ConnectionConfigVar
-  | DataSourceConfigVar
-  | FieldMappingConfigVar;
+  DefaultRequiredConfigVar | ConnectionConfigVar | DataSourceConfigVar | FieldMappingConfigVar;
 
 export interface DefaultRequiredConfigVar {
   key: string;
@@ -215,14 +212,7 @@ export interface ConnectionConfigVar {
 
 export type ScheduleTypeEnum = "none" | "custom" | "minute" | "hour" | "day" | "week";
 export type ConfigVarDataTypeEnum =
-  | "string"
-  | "date"
-  | "timestamp"
-  | "picklist"
-  | "schedule"
-  | "code"
-  | "credential"
-  | "boolean";
+  "string" | "date" | "timestamp" | "picklist" | "schedule" | "code" | "credential" | "boolean";
 export type DefaultConfigVarDataTypeEnum =
   | "string"
   | "date"
@@ -245,19 +235,11 @@ export type DataSourceConfigVarDataTypeEnum = Exclude<
   "connection" | "fieldMapping"
 >;
 export type CredentialTypeEnum =
-  | "oauth2"
-  | "basic"
-  | "privateKey"
-  | "apiKey"
-  | "apiKeySecret"
-  | "oauth2ClientCredentials";
+  "oauth2" | "basic" | "privateKey" | "apiKey" | "apiKeySecret" | "oauth2ClientCredentials";
 export type CollectionTypeEnum = "valuelist" | "keyvaluelist";
 export type CodeLanguageEnum = "json" | "xml" | "html";
 export type EndpointTypeEnum = "flow_specific" | "instance_specific" | "shared_instance";
 export type StepErrorHandlerTypeEnum = "fail" | "ignore" | "retry";
 export type ConfigPageElementTypeEnum = "configVar" | "htmlElement" | "jsonForm";
 export type EndpointSecurityTypeEnum =
-  | "unsecured"
-  | "customer_optional"
-  | "customer_required"
-  | "organization";
+  "unsecured" | "customer_optional" | "customer_required" | "organization";

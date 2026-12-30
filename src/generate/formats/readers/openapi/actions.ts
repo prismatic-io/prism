@@ -98,7 +98,10 @@ const buildAction = (
         : [],
     )
     .find(
-      ([, media]) => media.schema && "format" in media.schema && media.schema.format === "binary",
+      ([, media]) =>
+        typeof media.schema === "object" &&
+        "format" in media.schema &&
+        media.schema.format === "binary",
     )?.[0];
   const operationName = cleanIdentifier(operation.operationId || `${verb} ${path}`);
 

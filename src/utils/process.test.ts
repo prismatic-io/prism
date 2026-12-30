@@ -103,17 +103,19 @@ describe("spawnProcess", () => {
   });
 
   it.runIf(process.platform === "win32")(
-    "runs a .cmd executable discovered through PATH",
+    "forwards arguments through a .cmd shim discovered through PATH",
     async () => {
       const fixtureDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
       const pathKey =
         Object.keys(process.env).find((key) => key.toLowerCase() === "path") ?? "PATH";
 
-      await expect(
-        spawnProcess(["prism-process-smoke", "expected"], {
-          [pathKey]: `${fixtureDirectory}${path.delimiter}${process.env[pathKey] ?? ""}`,
-        }),
-      ).resolves.toMatchObject({ exitCode: 0 });
+      const args = ["expected", "value with spaces & shell | metacharacters"];
+      const result = await spawnProcess(["prism-process-smoke", ...args], {
+        [pathKey]: `${fixtureDirectory}${path.delimiter}${process.env[pathKey] ?? ""}`,
+      });
+
+      expect(result.exitCode).toBe(0);
+      expect(JSON.parse(result.stdout)).toEqual(args);
     },
   );
 });

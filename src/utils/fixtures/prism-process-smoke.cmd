@@ -1,3 +1,2 @@
 @echo off
-if not "%~1"=="expected" exit /b 23
-exit /b 0
+node -e "process.stdout.write(JSON.stringify(process.argv.slice(1)))" -- %*

@@ -7,7 +7,7 @@
 
 ## Using Prism
 
-Prism requires Node.js 22.19.0 or newer and npm.
+Prism requires npm and Node.js 22.x (22.22.2 or later), 24.x (24.15.0 or later), or 26 or newer.
 You can download both from the [NodeJS Website](https://nodejs.org/).
 Prism works on MacOS, Linux, Windows and [WSL](https://docs.microsoft.com/en-us/windows/wsl/).
 
